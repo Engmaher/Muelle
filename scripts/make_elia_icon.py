@@ -52,7 +52,7 @@ def main():
     frames = [render(s) for s in (16, 24, 32, 48, 64, 128, 256)]
     for path in OUTS:
         path.parent.mkdir(parents=True, exist_ok=True)
-        frames[-1].save(path, format="ICO", sizes=[(s, s) for s in (16,24,32,48,64,128,256)], append_images=frames[:-1])
+        frames[-1].save(path, format="ICO", sizes=[(s, s) for s in (16,24,32,48,64,128,256)])
         print(f"Created {path}")
 
 if __name__ == "__main__":
