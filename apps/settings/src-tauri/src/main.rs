@@ -458,7 +458,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             match window.set_focus() {
                 Ok(()) => {
                     muelle_shell::log::line("settings show_window: configured window focused")
-                },
+                }
                 Err(error) => {
                     muelle_shell::log::line(&format!("settings show_window: focus failed: {error}"))
                 }
