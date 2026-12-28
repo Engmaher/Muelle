@@ -42,13 +42,13 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
 "#;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../../assets/brand/muelle.ico");
+    println!("cargo:rerun-if-changed=../../assets/brand/elia.ico");
     println!("cargo:rerun-if-changed=build.rs");
     let mut resources = winresource::WindowsResource::new();
     resources.set_icon("../../assets/brand/muelle.ico");
     // Code signing checks that every signed file names the same product.
-    resources.set("ProductName", "Muelle");
-    resources.set("FileDescription", "Muelle dock");
+    resources.set("ProductName", "Elia");
+    resources.set("FileDescription", "Elia dock");
     // Complete publisher details: unsigned programs with blank ones are what
     // antivirus heuristics distrust most (issue #82).
     resources.set("CompanyName", "Muelle");
