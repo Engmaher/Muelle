@@ -453,7 +453,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
                 Ok(()) => muelle_shell::log::line("settings show_window: configured window shown"),
                 Err(error) => {
                     muelle_shell::log::line(&format!("settings show_window: show failed: {error}"))
-                },
+                }
             }
             match window.set_focus() {
                 Ok(()) => {
@@ -461,7 +461,7 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
                 },
                 Err(error) => {
                     muelle_shell::log::line(&format!("settings show_window: focus failed: {error}"))
-                },
+                }
             }
         }
         Err(error) => {
@@ -472,14 +472,14 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             ));
             let fallback =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-            .title("Elia")
-            .inner_size(897.0, 644.0)
-            .min_inner_size(680.0, 480.0)
-            .center()
-            .decorations(false)
-            .transparent(true)
-            .visible(true)
-            .build();
+                    .title("Elia")
+                    .inner_size(897.0, 644.0)
+                    .min_inner_size(680.0, 480.0)
+                    .center()
+                    .decorations(false)
+                    .transparent(true)
+                    .visible(true)
+                    .build();
             match fallback {
                 Ok(window) => {
                     search::install_shortcut_capture(&window);
