@@ -513,9 +513,7 @@ LangString choowHowToInstall 0 ""
 {{/each}}
 
 Function .onInit
-  ; Muelle: always passive. Installing is a single double-click: no wizard
-  ; pages, only a progress window.
-  StrCpy $PassiveMode 1
+  ; Elia: show the installer wizard so users can choose an optional desktop shortcut.
 
   ${GetOptions} $CMDLINE "/NS" $NoShortcutMode
   ${IfNot} ${Errors}
