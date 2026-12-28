@@ -119,8 +119,15 @@ impl Action {
         let owner = HWND::default();
         match self {
             Self::Settings { page, point } => {
-                let settings = env::current_exe()?.with_file_name("muelle-settings.exe");
-                let mut command = Command::new(settings);
+                let dock_exe = env::current_exe().context("تعذر تحديد مسار muelle.exe")?;
+                let settings = dock_exe.with_file_name("muelle-settings.exe");
+                muelle_shell::log::line(&format!(
+                    "settings launch requested: dock={}, settings={}, settings_exists={}",
+                    dock_exe.display(),
+                    settings.display(),
+                    settings.is_file()
+                ));
+                let mut command = Command::new(&settings);
                 command.arg(format!("--display-point={},{}", point.0, point.1));
                 match page {
                     SettingsPage::Any => {}
@@ -140,7 +147,14 @@ impl Action {
                         command.args(["--section", "desktop"]);
                     }
                 }
-                let child = command.spawn()?;
+                let child = command.spawn().with_context(|| {
+                    format!("تعذر تشغيل نافذة الإعدادات من {}", settings.display())
+                })?;
+                muelle_shell::log::line(&format!(
+                    "settings process started: pid={}, path={}",
+                    child.id(),
+                    settings.display()
+                ));
                 unsafe {
                     let _ = AllowSetForegroundWindow(child.id());
                 }
@@ -237,6 +251,7 @@ impl Workers {
     fn new() -> Result<Self> {
         let execute = |action| {
             if let Err(error) = start_helper(action) {
+                muelle_shell::log::line(&format!("shell operation failed: {error:#}"));
                 eprintln!("muelle: operación del shell: {error:#}");
             }
         };
