@@ -744,7 +744,7 @@ export function App() {
                     <button
                       type="button"
                       className="push"
-                      disabled={config.iconSize === 48}
+                      disabled={config.iconSize === 48 && config.magnifiedSize === 77}
                       onClick={() => update({ iconSize: 48, magnifiedSize: 77 })}
                     >
                       {t.iconTileScaleReset}
