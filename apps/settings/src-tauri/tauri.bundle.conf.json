@@ -5,9 +5,9 @@
     "targets": [
       "nsis"
     ],
-    "publisher": "Muelle",
-    "copyright": "Copyright (c) 2026 Muelle contributors",
-    "homepage": "https://github.com/crafter-station/Muelle",
+    "publisher": "Elia",
+    "copyright": "Copyright (c) 2026 Elia contributors",
+    "homepage": "https://github.com/Engmaher/Muelle",
     "shortDescription": "Dock estilo macOS para Windows",
     "category": "Utility",
     "externalBin": [
@@ -27,7 +27,7 @@
           "French"
         ],
         "displayLanguageSelector": false,
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/elia.ico"
       }
     },
     "createUpdaterArtifacts": true
