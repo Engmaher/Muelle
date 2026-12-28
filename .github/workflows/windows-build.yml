@@ -1,0 +1,73 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-build.yml"
+      - "apps/**"
+      - "crates/**"
+      - "scripts/build-installer.ps1"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/settings/pnpm-lock.yaml
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install settings dependencies
+        working-directory: apps/settings
+        run: pnpm install --frozen-lockfile
+
+      - name: Build original Muelle installer
+        shell: pwsh
+        run: ./scripts/build-installer.ps1
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muelle-Windows-x64-Setup
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload portable binaries for diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muelle-Windows-x64-Binaries
+          path: |
+            target/release/muelle.exe
+            target/release/muelle_hook.dll
+            target/release/muelle-settings.exe
+          if-no-files-found: warn
+          retention-days: 14
