@@ -451,11 +451,17 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             }
             match window.show() {
                 Ok(()) => muelle_shell::log::line("settings show_window: configured window shown"),
-                Err(error) => muelle_shell::log::line(&format!("settings show_window: show failed: {error}")),
+                Err(error) => {
+                    muelle_shell::log::line(&format!("settings show_window: show failed: {error}"))
+                },
             }
             match window.set_focus() {
-                Ok(()) => muelle_shell::log::line("settings show_window: configured window focused"),
-                Err(error) => muelle_shell::log::line(&format!("settings show_window: focus failed: {error}")),
+                Ok(()) => {
+                    muelle_shell::log::line("settings show_window: configured window focused")
+                },
+                Err(error) => {
+                    muelle_shell::log::line(&format!("settings show_window: focus failed: {error}"))
+                },
             }
         }
         Err(error) => {
@@ -464,11 +470,8 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             muelle_shell::log::line(&format!(
                 "settings: configured window creation failed: {error}"
             ));
-            let fallback = WebviewWindowBuilder::new(
-                app,
-                "main",
-                WebviewUrl::App("index.html".into()),
-            )
+            let fallback =
+                WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
             .title("Elia")
             .inner_size(897.0, 644.0)
             .min_inner_size(680.0, 480.0)
@@ -504,7 +507,9 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
 fn main() {
     muelle_shell::log::line(&format!(
         "settings process entered: exe={}, args={:?}",
-        env::current_exe().map(|path| path.display().to_string()).unwrap_or_else(|error| format!("<unavailable: {error}>")),
+        env::current_exe()
+            .map(|path| path.display().to_string())
+            .unwrap_or_else(|error| format!("<unavailable: {error}>")),
         env::args().skip(1).collect::<Vec<_>>()
     ));
     muelle_shell::log::flush();
@@ -514,17 +519,24 @@ fn main() {
     muelle_shell::log::line("settings startup checkpoint: after legacy-folder migration");
     muelle_shell::log::flush();
     let background = env::args().any(|arg| arg == UPDATE_ARG);
-    muelle_shell::log::line(&format!("settings startup checkpoint: background={background}"));
+    muelle_shell::log::line(&format!(
+        "settings startup checkpoint: background={background}"
+    ));
     muelle_shell::log::flush();
     // The Start menu entry opens this app: it also brings back a dock the user quit.
     if !background {
         let dock_running = dock_link::is_running();
-        muelle_shell::log::line(&format!("settings startup checkpoint: dock_running={dock_running}"));
+        muelle_shell::log::line(&format!(
+            "settings startup checkpoint: dock_running={dock_running}"
+        ));
         muelle_shell::log::flush();
         if !dock_running {
             match dock_exe().and_then(|dock| Command::new(dock).spawn()) {
                 Ok(child) => {
-                    muelle_shell::log::line(&format!("settings startup checkpoint: dock spawned pid={}", child.id()));
+                    muelle_shell::log::line(&format!(
+                        "settings startup checkpoint: dock spawned pid={}",
+                        child.id()
+                    ));
                 }
                 Err(error) => {
                     muelle_shell::log::line(&format!("settings: dock spawn failed: {error}"));
@@ -533,7 +545,9 @@ fn main() {
             muelle_shell::log::flush();
         }
     }
-    muelle_shell::log::line(&format!("settings initializing Tauri: background={background}"));
+    muelle_shell::log::line(&format!(
+        "settings initializing Tauri: background={background}"
+    ));
     muelle_shell::log::flush();
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
@@ -583,7 +597,9 @@ fn main() {
             } else {
                 let args = env::args().collect::<Vec<_>>();
                 let point = navigation::display_point(&args);
-                muelle_shell::log::line(&format!("settings Tauri setup: opening window with args={args:?}, point={point:?}"));
+                muelle_shell::log::line(&format!(
+                    "settings Tauri setup: opening window with args={args:?}, point={point:?}"
+                ));
                 show_window(app.handle(), point);
             }
             muelle_shell::log::line("settings Tauri setup completed");
