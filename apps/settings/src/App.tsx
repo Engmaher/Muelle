@@ -733,13 +733,23 @@ export function App() {
                     onChange={(dockEdgeGap) => update({ dockEdgeGap })} />
                 </Row>
                 <Row label={t.size}>
-                  <Slider
-                    label={t.size}
-                    value={config.iconSize}
-                    min={ICON_SIZE.min}
-                    max={ICON_SIZE.max}
-                    onChange={(iconSize) => update({ iconSize })}
-                  />
+                  <div className="slider-with-reset">
+                    <Slider
+                      label={t.size}
+                      value={config.iconSize}
+                      min={ICON_SIZE.min}
+                      max={ICON_SIZE.max}
+                      onChange={(iconSize) => update({ iconSize })}
+                    />
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={config.iconSize === 48}
+                      onClick={() => update({ iconSize: 48, magnifiedSize: 77 })}
+                    >
+                      {t.iconTileScaleReset}
+                    </button>
+                  </div>
                 </Row>
                 <VisualChoices<DockDensity>
                   label={t.dockDensity}
@@ -831,13 +841,23 @@ export function App() {
                   />
                 </Row>
                 <SubRow label={t.magnifiedSize} open={config.magnification}>
-                  <Slider
-                    label={t.magnifiedSize}
-                    value={config.magnifiedSize}
-                    min={config.iconSize}
-                    max={MAX_MAGNIFIED_SIZE}
-                    onChange={(magnifiedSize) => update({ magnifiedSize })}
-                  />
+                  <div className="slider-with-reset">
+                    <Slider
+                      label={t.magnifiedSize}
+                      value={config.magnifiedSize}
+                      min={config.iconSize}
+                      max={MAX_MAGNIFIED_SIZE}
+                      onChange={(magnifiedSize) => update({ magnifiedSize })}
+                    />
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={config.magnifiedSize === 77}
+                      onClick={() => update({ magnifiedSize: Math.max(77, config.iconSize) })}
+                    >
+                      {t.iconTileScaleReset}
+                    </button>
+                  </div>
                 </SubRow>
               </Card>
               <Card title={t.groupBehavior}>
