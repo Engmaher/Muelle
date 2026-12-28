@@ -68,10 +68,16 @@ pub(super) fn run_outside(outside: Outside) {
         Outside::OpenAsAdmin(id) => submit(ShellAction::OpenAsAdmin { id }),
         Outside::UnpinFromTaskbar(id) => submit(ShellAction::Unpin { id }),
         Outside::OpenJump { target, program } => submit(ShellAction::OpenJump { target, program }),
-        Outside::OpenSettings { page, point } => submit(ShellAction::Settings {
-            page,
-            point: (point.x, point.y),
-        }),
+        Outside::OpenSettings { page, point } => {
+            muelle_shell::log::line(&format!(
+                "dock settings request received: page={page:?}, point=({}, {})",
+                point.x, point.y
+            ));
+            submit(ShellAction::Settings {
+                page,
+                point: (point.x, point.y),
+            });
+        },
         Outside::InputMenu {
             gfx,
             anchor,
