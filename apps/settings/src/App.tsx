@@ -48,7 +48,6 @@ import {
   takeSettingsTarget,
   openReleaseNotes,
   openMascotGallery,
-  openRepository,
   diagnostics,
   importSettings,
   pickClockTarget,
@@ -113,7 +112,6 @@ export function App() {
   const [version, setVersion] = useState("");
   const [updateState, setUpdateState] = useState<UpdateState>({ kind: "checking" });
   const [confirmingReset, setConfirmingReset] = useState(false);
-  const [projectError, setProjectError] = useState(false);
   const [diagnosticsState, setDiagnosticsState] = useState<"" | "copied" | "error">("");
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState("");
@@ -402,10 +400,6 @@ export function App() {
       });
   }, [flushSettings, importText]);
 
-  const showProject = useCallback(() => {
-    openRepository().then(() => setProjectError(false)).catch(() => setProjectError(true));
-  }, []);
-
   // Two clicks: the first arms the button, the second resets. Pinned and
   // recent apps stay; they belong to the user, not to the settings.
   const reset = useCallback(() => {
@@ -593,13 +587,7 @@ export function App() {
           ))}
         </nav>
         <footer className="sidebar-footer">
-          <button type="button" className="project-link" onClick={showProject}>
-            <SettingIcon name="star" size={20} />
-            <span><strong>{t.githubTitle}</strong><span>{t.githubStar}</span></span>
-            <SettingIcon name="external" size={12} />
-          </button>
-          {projectError ? <p className="project-error" role="alert">{t.githubError}</p> : null}
-          <div className="sidebar-version"><span>Muelle</span><span>{version ? `v${version}` : ""}</span></div>
+          <div className="sidebar-version"><span>Elia</span><span>{version ? `v${version}` : ""}</span></div>
         </footer>
       </aside>
 
