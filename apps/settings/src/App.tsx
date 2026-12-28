@@ -573,6 +573,10 @@ export function App() {
         </button>
       </div>
       <aside className="sidebar" data-tauri-drag-region>
+        <div className="elia-brand" aria-label="Elia">
+          <span className="elia-brand-mark" aria-hidden="true">E</span>
+          <span className="elia-brand-name">Elia</span>
+        </div>
         <nav>
           {SECTIONS.map((id) => (
             <NavItem
@@ -587,7 +591,7 @@ export function App() {
           ))}
         </nav>
         <footer className="sidebar-footer">
-          <div className="sidebar-version"><span>Elia</span><span>{version ? `v${version}` : ""}</span></div>
+          <div className="sidebar-version"><span>Version</span><span>{version ? `v${version}` : "—"}</span></div>
         </footer>
       </aside>
 
