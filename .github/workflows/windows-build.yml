@@ -9,6 +9,7 @@ on:
       - "apps/**"
       - "crates/**"
       - "scripts/build-installer.ps1"
+      - "scripts/make_elia_icon.py"
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
@@ -60,7 +61,7 @@ jobs:
         working-directory: apps/settings
         run: pnpm install --frozen-lockfile
 
-      - name: Build original Muelle installer
+      - name: Build Elia installer
         shell: pwsh
         run: ./scripts/build-installer.ps1
 
