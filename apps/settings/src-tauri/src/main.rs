@@ -412,7 +412,9 @@ async fn update_in_background(app: AppHandle) {
 
 /// Opens the Settings window, or brings it forward if it is open.
 fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
+    muelle_shell::log::line(&format!("settings show_window entered: point={point:?}"));
     if let Some(window) = app.get_webview_window("main") {
+        muelle_shell::log::line("settings show_window: existing main window found");
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -421,10 +423,12 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
     let Some(config) = app.config().app.windows.first() else {
         return;
     };
+    muelle_shell::log::line("settings show_window: building configured main window");
     match WebviewWindowBuilder::from_config(app, config)
         .and_then(|window| window.visible(false).build())
     {
         Ok(window) => {
+            muelle_shell::log::line("settings show_window: configured main window built");
             search::install_shortcut_capture(&window);
             if let Some((x, y)) = point
                 && let Some(monitor) =
@@ -445,8 +449,14 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
                     }
                 }
             }
-            let _ = window.show();
-            let _ = window.set_focus();
+            match window.show() {
+                Ok(()) => muelle_shell::log::line("settings show_window: configured window shown"),
+                Err(error) => muelle_shell::log::line(&format!("settings show_window: show failed: {error}")),
+            }
+            match window.set_focus() {
+                Ok(()) => muelle_shell::log::line("settings show_window: configured window focused"),
+                Err(error) => muelle_shell::log::line(&format!("settings show_window: focus failed: {error}")),
+            }
         }
         Err(error) => {
             // A failure to deserialize/apply a window option must not leave
@@ -506,6 +516,7 @@ fn main() {
     {
         eprintln!("muelle-settings: no se pudo abrir el dock: {error}");
     }
+    muelle_shell::log::line(&format!("settings initializing Tauri: background={background}"));
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
@@ -545,17 +556,19 @@ fn main() {
         .manage(weather::LocationRequest::default())
         .manage(weather_cities::CitySearch::default())
         .setup(move |app| {
+            muelle_shell::log::line("settings Tauri setup entered");
             if let Some(id) = mascot_gallery::linked_from(env::args()) {
                 app.state::<mascot_gallery::Linked>().set(id);
             }
             if background {
                 tauri::async_runtime::spawn(update_in_background(app.handle().clone()));
             } else {
-                show_window(
-                    app.handle(),
-                    navigation::display_point(&env::args().collect::<Vec<_>>()),
-                );
+                let args = env::args().collect::<Vec<_>>();
+                let point = navigation::display_point(&args);
+                muelle_shell::log::line(&format!("settings Tauri setup: opening window with args={args:?}, point={point:?}"));
+                show_window(app.handle(), point);
             }
+            muelle_shell::log::line("settings Tauri setup completed");
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
