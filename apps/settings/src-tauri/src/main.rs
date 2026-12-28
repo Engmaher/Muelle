@@ -492,6 +492,11 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
 }
 
 fn main() {
+    muelle_shell::log::line(&format!(
+        "settings process entered: exe={}, args={:?}",
+        env::current_exe().map(|path| path.display().to_string()).unwrap_or_else(|error| format!("<unavailable: {error}>")),
+        env::args().skip(1).collect::<Vec<_>>()
+    ));
     muelle_config::migrate_legacy_folder();
     let background = env::args().any(|arg| arg == UPDATE_ARG);
     // The Start menu entry opens this app: it also brings back a dock the user quit.
@@ -605,6 +610,7 @@ fn main() {
         ])
         .run(tauri::generate_context!());
     if let Err(error) = result {
+        muelle_shell::log::line(&format!("settings application run failed: {error:#}"));
         eprintln!("muelle-settings: {error}");
     }
 }
