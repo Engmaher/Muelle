@@ -24,7 +24,7 @@ use std::{env, io, path::PathBuf, process::Command, sync::Mutex, time::Duration}
 use muelle_config::Config;
 use muelle_shell::{autostart, dock_link, launcher};
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 /// The dock is installed next to this app.
@@ -448,7 +448,46 @@ fn show_window(app: &AppHandle, point: Option<(i32, i32)>) {
             let _ = window.show();
             let _ = window.set_focus();
         }
-        Err(error) => eprintln!("muelle-settings: {error}"),
+        Err(error) => {
+            // A failure to deserialize/apply a window option must not leave
+            // the user with a running Settings process and no visible UI.
+            muelle_shell::log::line(&format!(
+                "settings: configured window creation failed: {error}"
+            ));
+            let fallback = WebviewWindowBuilder::new(
+                app,
+                "main",
+                WebviewUrl::App("index.html".into()),
+            )
+            .title("Elia")
+            .inner_size(897.0, 644.0)
+            .min_inner_size(680.0, 480.0)
+            .center()
+            .decorations(false)
+            .transparent(true)
+            .visible(true)
+            .build();
+            match fallback {
+                Ok(window) => {
+                    search::install_shortcut_capture(&window);
+                    if let Err(error) = window.show() {
+                        muelle_shell::log::line(&format!(
+                            "settings: fallback window show failed: {error}"
+                        ));
+                    }
+                    if let Err(error) = window.set_focus() {
+                        muelle_shell::log::line(&format!(
+                            "settings: fallback window focus failed: {error}"
+                        ));
+                    }
+                }
+                Err(fallback_error) => {
+                    muelle_shell::log::line(&format!(
+                        "settings: fallback window creation failed: {fallback_error}"
+                    ));
+                }
+            }
+        }
     }
 }
 
