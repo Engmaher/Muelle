@@ -507,16 +507,34 @@ fn main() {
         env::current_exe().map(|path| path.display().to_string()).unwrap_or_else(|error| format!("<unavailable: {error}>")),
         env::args().skip(1).collect::<Vec<_>>()
     ));
+    muelle_shell::log::flush();
+    muelle_shell::log::line("settings startup checkpoint: before legacy-folder migration");
+    muelle_shell::log::flush();
     muelle_config::migrate_legacy_folder();
+    muelle_shell::log::line("settings startup checkpoint: after legacy-folder migration");
+    muelle_shell::log::flush();
     let background = env::args().any(|arg| arg == UPDATE_ARG);
+    muelle_shell::log::line(&format!("settings startup checkpoint: background={background}"));
+    muelle_shell::log::flush();
     // The Start menu entry opens this app: it also brings back a dock the user quit.
-    if !background
-        && !dock_link::is_running()
-        && let Err(error) = dock_exe().and_then(|dock| Command::new(dock).spawn())
-    {
-        eprintln!("muelle-settings: no se pudo abrir el dock: {error}");
+    if !background {
+        let dock_running = dock_link::is_running();
+        muelle_shell::log::line(&format!("settings startup checkpoint: dock_running={dock_running}"));
+        muelle_shell::log::flush();
+        if !dock_running {
+            match dock_exe().and_then(|dock| Command::new(dock).spawn()) {
+                Ok(child) => {
+                    muelle_shell::log::line(&format!("settings startup checkpoint: dock spawned pid={}", child.id()));
+                }
+                Err(error) => {
+                    muelle_shell::log::line(&format!("settings: dock spawn failed: {error}"));
+                }
+            }
+            muelle_shell::log::flush();
+        }
     }
     muelle_shell::log::line(&format!("settings initializing Tauri: background={background}"));
+    muelle_shell::log::flush();
     let result = tauri::Builder::default()
         // First, so a second launch exits before doing anything else.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
