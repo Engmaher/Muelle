@@ -77,7 +77,7 @@ pub(super) fn run_outside(outside: Outside) {
                 page,
                 point: (point.x, point.y),
             });
-        },
+        }
         Outside::InputMenu {
             gfx,
             anchor,
