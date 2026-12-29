@@ -1447,7 +1447,7 @@ export function App() {
                 <Row label="Windows accent color">
                   <strong>{explorerSnapshot?.accentColor ?? "—"}</strong>
                 </Row>
-                <Row>
+                <Row label={t.explorerIcon}>
                   <button type="button" className="push" onClick={() => invoke("open_explorer_appearance_settings").catch((error) => setFailed(String(error)))}>
                     Open Windows color settings
                   </button>
