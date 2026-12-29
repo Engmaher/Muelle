@@ -360,6 +360,14 @@ pub struct Config {
     pub dock_sheen_strength: u8,
     /// Strength of the Dock's coloured outer glow, from 0 to 100 percent.
     pub dock_glow_strength: u8,
+    /// Dock corner roundness as a percentage of half its height; 72 preserves the current radius.
+    pub dock_corner_radius: u8,
+    /// Opacity of the Dock's neutral drop shadow, from 0 to 100 percent.
+    pub dock_shadow_strength: u8,
+    /// Blur radius of the Dock's drop shadow, in logical pixels.
+    pub dock_shadow_blur: u8,
+    /// Vertical offset of the Dock's drop shadow, in logical pixels.
+    pub dock_shadow_offset: i8,
     /// A theme of its own for the menu bar and its menus and panels (issue
     /// #54). `None`, the default, gives it the dock's `appearance`.
     pub menu_bar_appearance: Option<Appearance>,
@@ -517,6 +525,10 @@ impl Config {
         self.dock_rim_strength = self.dock_rim_strength.min(100);
         self.dock_sheen_strength = self.dock_sheen_strength.min(100);
         self.dock_glow_strength = self.dock_glow_strength.min(100);
+        self.dock_corner_radius = self.dock_corner_radius.min(100);
+        self.dock_shadow_strength = self.dock_shadow_strength.min(100);
+        self.dock_shadow_blur = self.dock_shadow_blur.min(60);
+        self.dock_shadow_offset = self.dock_shadow_offset.clamp(-30, 30);
         self.icon_tile_scale = self
             .icon_tile_scale
             .clamp(ICON_TILE_SCALE_RANGE.0, ICON_TILE_SCALE_RANGE.1);
@@ -831,6 +843,10 @@ impl Default for Config {
             dock_rim_strength: 100,
             dock_sheen_strength: 100,
             dock_glow_strength: 0,
+            dock_corner_radius: 72,
+            dock_shadow_strength: 100,
+            dock_shadow_blur: 22,
+            dock_shadow_offset: 8,
             menu_bar_appearance: None,
             shortcuts_folder: None,
             pinned_folders: Vec::new(),
