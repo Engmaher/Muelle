@@ -500,6 +500,7 @@ impl App {
                 frame: window_frame,
                 shimmer_enabled: self.config.dock_shimmer,
                 holiday_theme: self.config.holiday_theme,
+                corner_radius: self.config.dock_corner_radius,
                 remove_label: self.remove_label.as_ref(),
             },
         )?;
