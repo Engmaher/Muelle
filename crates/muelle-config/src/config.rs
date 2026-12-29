@@ -12,7 +12,7 @@ use crate::{
     WeatherLocation, WeatherLocationMode, WeatherStyle, WeatherTemperatureUnit, WindowPreviews,
 };
 
-pub const CURRENT_VERSION: u32 = 1;
+pub const CURRENT_VERSION: u32 = 2;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
