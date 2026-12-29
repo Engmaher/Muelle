@@ -342,6 +342,8 @@ export interface Config {
   appearance: Appearance;
   /** Optional custom Dock glass tint (`#rrggbb`); empty or missing follows the theme. */
   dockTint?: string;
+  /** Dock glass opacity percentage; 100 keeps the selected material unchanged. */
+  dockOpacity?: number;
   /** The menu bar's own theme; null (or missing) gives it the dock's. */
   menuBarAppearance: Appearance | null;
   /** A folder to add to the dock, which keeps it with its other folders; reads back as null. */
