@@ -754,7 +754,9 @@ impl App {
         // status and visible rectangle once for the dock and every menu bar.
         let front = tracker::foreground_window();
         let front_is_tracked = self.windows.iter().any(|window| window.hwnd == front);
-        let front_rect = front_is_tracked.then(|| tracker::visible_rect(front)).flatten();
+        let front_rect = front_is_tracked
+            .then(|| tracker::visible_rect(front))
+            .flatten();
         if front_is_tracked {
             self.remember_rect(front);
         }
