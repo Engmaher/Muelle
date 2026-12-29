@@ -16,6 +16,8 @@ pub struct Theme {
     pub(super) panel_tint: Color,
     /// Top of the light that falls on the glass, fading by the middle.
     pub(super) sheen: u8,
+    /// Strength of the Dock's coloured outer glow; zero disables it.
+    pub(super) glow_strength: u8,
     /// The rim's brightness at its corners and sides (see `GlassSurface`).
     pub(super) rim: [u8; 4],
     pub(super) separator: Color,
@@ -91,6 +93,7 @@ impl Theme {
         opacity: u8,
         rim_strength: u8,
         sheen_strength: u8,
+        glow_strength: u8,
     ) -> Self {
         let mut theme = Self::new(look);
         if let Some([r, g, b]) = custom_tint {
@@ -101,6 +104,7 @@ impl Theme {
             .rim
             .map(|alpha| ((u16::from(alpha) * u16::from(rim_strength.min(100))) / 100) as u8);
         theme.sheen = ((u16::from(theme.sheen) * u16::from(sheen_strength.min(100))) / 100) as u8;
+        theme.glow_strength = glow_strength.min(100);
         theme
     }
 
@@ -189,6 +193,7 @@ impl Theme {
             lens: material == Material::LiquidGlass && translucent,
             panel_tint,
             sheen,
+            glow_strength: 0,
             rim,
             separator: if light {
                 rgba(0, 0, 0, 56)
@@ -260,6 +265,7 @@ impl Theme {
             lens: false,
             panel_tint: tint,
             sheen: 0,
+            glow_strength: 0,
             rim: [52, 32, 24, 36],
             separator: rgba(255, 255, 255, 48),
             shadow: rgba(0, 0, 0, 112),
