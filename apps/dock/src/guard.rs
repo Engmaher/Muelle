@@ -781,5 +781,4 @@ mod tests {
         }
         assert_eq!(health.observe(Probe::Hung), Verdict::Replace);
     }
-
 }
