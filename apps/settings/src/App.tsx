@@ -641,6 +641,28 @@ export function App() {
                     </button>
                   </div>
                 </Row>
+                <Row label="Dock transparency" hint="Adjust how transparent the Dock glass appears. 100% keeps the current material; 0% makes it fully transparent.">
+                  <div className="slider-with-reset">
+                    <input
+                      type="range"
+                      aria-label="Dock transparency"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={config.dockOpacity ?? 100}
+                      onChange={(event) => update({ dockOpacity: Number(event.target.value) })}
+                    />
+                    <output>{config.dockOpacity ?? 100}%</output>
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={(config.dockOpacity ?? 100) === 100}
+                      onClick={() => update({ dockOpacity: 100 })}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </Row>
                 <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
                   <Toggle
                     label={t.menuBarThemeSame}
