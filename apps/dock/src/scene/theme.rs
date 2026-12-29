@@ -100,8 +100,7 @@ impl Theme {
         theme.rim = theme
             .rim
             .map(|alpha| ((u16::from(alpha) * u16::from(rim_strength.min(100))) / 100) as u8);
-        theme.sheen =
-            ((u16::from(theme.sheen) * u16::from(sheen_strength.min(100))) / 100) as u8;
+        theme.sheen = ((u16::from(theme.sheen) * u16::from(sheen_strength.min(100))) / 100) as u8;
         theme
     }
 
