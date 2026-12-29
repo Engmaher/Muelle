@@ -245,8 +245,11 @@ impl Monitor {
                         }
                     }
                 });
-            if spawned.is_err() {
+            if let Err(error) = spawned {
                 self.scanning.store(false, Ordering::Release);
+                muelle_shell::log::line(&format!(
+                    "no se pudo iniciar el escaneo de clientes de IA: {error}"
+                ));
             }
         }
         active
