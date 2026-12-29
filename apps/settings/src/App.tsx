@@ -729,6 +729,46 @@ export function App() {
                     </button>
                   </div>
                 </Row>
+                <Row label="Dock corner radius" hint="Adjust how rounded the Dock corners are. 72% preserves the current shape.">
+                  <div className="slider-with-reset">
+                    <input type="range" aria-label="Dock corner radius" min={0} max={100} step={1}
+                      value={config.dockCornerRadius ?? 72}
+                      onChange={(event) => update({ dockCornerRadius: Number(event.target.value) })} />
+                    <output>{config.dockCornerRadius ?? 72}%</output>
+                    <button type="button" className="push" disabled={(config.dockCornerRadius ?? 72) === 72}
+                      onClick={() => update({ dockCornerRadius: 72 })}>Reset</button>
+                  </div>
+                </Row>
+                <Row label="Dock shadow strength" hint="Adjust the opacity of the Dock's natural drop shadow. Set to 0% to turn it off.">
+                  <div className="slider-with-reset">
+                    <input type="range" aria-label="Dock shadow strength" min={0} max={100} step={1}
+                      value={config.dockShadowStrength ?? 100}
+                      onChange={(event) => update({ dockShadowStrength: Number(event.target.value) })} />
+                    <output>{config.dockShadowStrength ?? 100}%</output>
+                    <button type="button" className="push" disabled={(config.dockShadowStrength ?? 100) === 100}
+                      onClick={() => update({ dockShadowStrength: 100 })}>Reset</button>
+                  </div>
+                </Row>
+                <Row label="Dock shadow blur" hint="Control how soft or sharp the Dock shadow appears.">
+                  <div className="slider-with-reset">
+                    <input type="range" aria-label="Dock shadow blur" min={0} max={60} step={1}
+                      value={config.dockShadowBlur ?? 22}
+                      onChange={(event) => update({ dockShadowBlur: Number(event.target.value) })} />
+                    <output>{config.dockShadowBlur ?? 22}px</output>
+                    <button type="button" className="push" disabled={(config.dockShadowBlur ?? 22) === 22}
+                      onClick={() => update({ dockShadowBlur: 22 })}>Reset</button>
+                  </div>
+                </Row>
+                <Row label="Dock shadow vertical offset" hint="Move the shadow up or down relative to the Dock.">
+                  <div className="slider-with-reset">
+                    <input type="range" aria-label="Dock shadow vertical offset" min={-30} max={30} step={1}
+                      value={config.dockShadowOffset ?? 8}
+                      onChange={(event) => update({ dockShadowOffset: Number(event.target.value) })} />
+                    <output>{config.dockShadowOffset ?? 8}px</output>
+                    <button type="button" className="push" disabled={(config.dockShadowOffset ?? 8) === 8}
+                      onClick={() => update({ dockShadowOffset: 8 })}>Reset</button>
+                  </div>
+                </Row>
                 <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
                   <Toggle
                     label={t.menuBarThemeSame}
