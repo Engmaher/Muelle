@@ -358,6 +358,8 @@ pub struct Config {
     pub dock_rim_strength: u8,
     /// Strength of the Dock glass sheen highlight, from 0 to 100 percent.
     pub dock_sheen_strength: u8,
+    /// Strength of the Dock's coloured outer glow, from 0 to 100 percent.
+    pub dock_glow_strength: u8,
     /// A theme of its own for the menu bar and its menus and panels (issue
     /// #54). `None`, the default, gives it the dock's `appearance`.
     pub menu_bar_appearance: Option<Appearance>,
@@ -514,6 +516,7 @@ impl Config {
         self.dock_opacity = self.dock_opacity.min(100);
         self.dock_rim_strength = self.dock_rim_strength.min(100);
         self.dock_sheen_strength = self.dock_sheen_strength.min(100);
+        self.dock_glow_strength = self.dock_glow_strength.min(100);
         self.icon_tile_scale = self
             .icon_tile_scale
             .clamp(ICON_TILE_SCALE_RANGE.0, ICON_TILE_SCALE_RANGE.1);
@@ -827,6 +830,7 @@ impl Default for Config {
             dock_opacity: 100,
             dock_rim_strength: 100,
             dock_sheen_strength: 100,
+            dock_glow_strength: 0,
             menu_bar_appearance: None,
             shortcuts_folder: None,
             pinned_folders: Vec::new(),
