@@ -479,12 +479,12 @@ impl App {
         .scaled(scale);
         metrics.edge_padding = edge_padding;
         let theme = Theme::for_dock(
-                        key.look,
-                        key.dock_tint,
-                        key.dock_opacity,
-                        key.dock_rim_strength,
-                        key.dock_sheen_strength,
-                    );
+            key.look,
+            key.dock_tint,
+            key.dock_opacity,
+            key.dock_rim_strength,
+            key.dock_sheen_strength,
+        );
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
         let screen_width = (screen.right - screen.left) as f32;
