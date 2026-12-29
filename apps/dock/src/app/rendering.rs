@@ -442,7 +442,11 @@ impl App {
         }
         if let Some(view) = &self.folder_stack
             && (popup_context_changed
-                || !view.matches_context(Theme::for_dock(key.look, key.dock_tint, key.dock_opacity), key.scale, key.edge)
+                || !view.matches_context(
+                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity),
+                    key.scale,
+                    key.edge,
+                )
                 || self.pinned_folder(&view.root_folder).is_none())
         {
             self.close_folder_stack();
