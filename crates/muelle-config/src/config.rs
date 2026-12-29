@@ -426,7 +426,9 @@ impl Config {
     #[must_use]
     pub fn menu_bar_tint_rgb(&self) -> Option<[u8; 3]> {
         let hex = self.menu_bar_tint.strip_prefix('#')?;
-        if hex.len() != 6 { return None; }
+        if hex.len() != 6 {
+            return None;
+        }
         let value = u32::from_str_radix(hex, 16).ok()?;
         Some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
     }
