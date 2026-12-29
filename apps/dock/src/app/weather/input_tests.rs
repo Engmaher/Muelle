@@ -39,6 +39,7 @@ fn mount(app: &mut App, edge: DockEdge) -> Result<(POINT, POINT)> {
             frame: local,
             shimmer_enabled: true,
             holiday_theme: true,
+            corner_radius: app.config.dock_corner_radius,
             remove_label: None,
         },
     )?;
