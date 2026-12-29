@@ -1442,7 +1442,7 @@ export function App() {
                   <strong>{explorerSnapshot?.systemLightTheme == null ? "—" : explorerSnapshot.systemLightTheme ? t.themeLight : t.themeDark}</strong>
                 </Row>
                 <Row label="Transparency effects">
-                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? t.on : t.off}</strong>
+                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? "On" : "Off"}</strong>
                 </Row>
                 <Row label="Windows accent color">
                   <strong>{explorerSnapshot?.accentColor ?? "—"}</strong>
