@@ -1549,6 +1549,31 @@ export function App() {
               {config.menuBar ? (
                 <>
                   <Card title={t.menuBarLook}>
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 12,
+                        minHeight: 38,
+                        margin: "2px 0 14px",
+                        padding: "0 14px",
+                        borderRadius: 10,
+                        border: "1px solid var(--line)",
+                        background: config.menuBarTint || "rgba(35, 40, 48, 0.82)",
+                        opacity: (config.menuBarOpacity ?? 100) / 100,
+                        color: "#fff",
+                        boxShadow: "0 5px 16px rgba(0, 0, 0, 0.18)",
+                        fontSize: config.menuBarIconSize ?? 15,
+                      }}
+                    >
+                      <span style={{ fontWeight: 600 }}>Elia</span>
+                      <span style={{ flex: 1, textAlign: "center", letterSpacing: 2 }}>●  ◉  ●</span>
+                      <span style={{ fontSize: config.menuBarClockSize ?? 13 }}>
+                        {config.menuBarClockFormat === "time" ? "12:30" : config.menuBarClockFormat === "day" ? "Mon 12:30" : "Mon, Dec 29 12:30"}
+                      </span>
+                    </div>
                     <Row label={t.menuBarGlassColor} hint={t.menuBarGlassColorHint}>
                       <div className="slider-with-reset">
                         <input type="color" aria-label={t.menuBarGlassColor}
@@ -1606,6 +1631,23 @@ export function App() {
                         max={16}
                         onChange={(menuBarClockSize) => update({ menuBarClockSize })}
                       />
+                    </Row>
+                    <Row label={t.menuBarLook}>
+                      <button
+                        type="button"
+                        className="push"
+                        aria-label={t.menuBarLook}
+                        onClick={() => update({
+                          menuBarTint: "",
+                          menuBarOpacity: 100,
+                          menuBarIconSize: 15,
+                          menuBarIconSpacing: 16,
+                          menuBarClockFormat: "full",
+                          menuBarClockSize: 13,
+                        })}
+                      >
+                        {t.reset}
+                      </button>
                     </Row>
                   </Card>
                   <QuotesCard t={t} config={config} update={update} />
