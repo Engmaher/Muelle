@@ -145,6 +145,15 @@ pub(super) fn plan_refresh(
     }
 }
 
+/// Resets a worker's in-flight flag even if its task unwinds unexpectedly.
+struct ResetFlag(Arc<AtomicBool>);
+
+impl Drop for ResetFlag {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
+}
+
 pub struct Monitor {
     pub(super) current: Arc<Mutex<Snapshot>>,
     pub(super) running: Arc<AtomicBool>,
@@ -213,6 +222,7 @@ impl Monitor {
             let spawned = thread::Builder::new()
                 .name("muelle-clients".into())
                 .spawn(move || {
+                    let _reset = ResetFlag(Arc::clone(&scanning));
                     let fresh = active_clients();
                     let changed = {
                         let mut stored = clients
@@ -315,6 +325,7 @@ impl Monitor {
         let worker = thread::Builder::new()
             .name("muelle-usage-refresh".into())
             .spawn(move || {
+                let _reset = ResetFlag(Arc::clone(&running));
                 let fetched = fetch_in_child(plan).unwrap_or_else(|error| {
                     muelle_shell::log::line(&format!(
                         "uso de IA: error del proceso auxiliar: {error}"
@@ -639,6 +650,14 @@ mod tests {
         }))?);
         assert!(!usage.is_stale());
         Ok(())
+    }
+
+    #[test]
+    fn worker_reset_flag_clears_when_the_guard_is_dropped() {
+        let flag = Arc::new(AtomicBool::new(true));
+        let guard = ResetFlag(Arc::clone(&flag));
+        drop(guard);
+        assert!(!flag.load(Ordering::Acquire));
     }
 
     #[test]
