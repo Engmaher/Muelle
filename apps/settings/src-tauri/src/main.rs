@@ -102,6 +102,21 @@ struct DisplayChoice {
     primary: bool,
 }
 
+/// Read-only snapshot of Windows personalization values relevant to Explorer.
+/// These are system-wide preferences; Elia does not write undocumented shell settings.
+#[tauri::command]
+fn explorer_appearance_snapshot() -> muelle_shell::explorer_appearance::Snapshot {
+    muelle_shell::explorer_appearance::read()
+}
+
+/// Opens the supported Windows Personalization > Colors page. Windows remains
+/// responsible for applying these system-wide preferences.
+#[tauri::command]
+fn open_explorer_appearance_settings() -> Result<(), String> {
+    launcher::open("ms-settings:personalization-colors")
+        .map_err(|error| error.to_string())
+}
+
 #[tauri::command]
 async fn windows_preferences() -> Result<WindowsPreferences, String> {
     tauri::async_runtime::spawn_blocking(|| WindowsPreferences {
@@ -614,6 +629,8 @@ fn main() {
             get_autostart,
             set_autostart,
             windows_preferences,
+            explorer_appearance_snapshot,
+            open_explorer_appearance_settings,
             open_animation_settings,
             pick_folder,
             pick_clock_target,
