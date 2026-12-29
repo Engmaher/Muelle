@@ -858,7 +858,7 @@ impl Default for Config {
             menu_bar_clock_target: None,
             menu_bar_circle: true,
             menu_bar_circle_menu: true,
-            menu_bar_circle_extra_actions: false,
+            menu_bar_circle_extra_actions: true,
             menu_bar_icon: MenuBarIcon::Windows,
             menu_bar_icon_file: None,
             accessory_battery: false,
