@@ -186,7 +186,7 @@ pub struct Scene {
     label_gap: f32,
     indicator_size: f32,
     indicator_y: f32,
-    frames: [Visual; 3],
+    frames: [Visual; 4],
     /// The season's hat, snow and mist, over the glass and under the icons.
     holiday: Option<Holiday>,
     outline: CompositionRoundedRectangleGeometry,
@@ -288,6 +288,26 @@ impl Scene {
         let shadow_host = c.CreateSpriteVisual()?;
         shadow_host.SetShadow(&shadow)?;
         layers.InsertAtTop(&shadow_host)?;
+
+        // A second, independent shadow creates a coloured outer glow. It uses
+        // the Dock tint, stays below the glass, and is free of animation work.
+        let glow_shadow = c.CreateDropShadow()?;
+        let glow_mask = c.CreateNineGridBrush()?;
+        glow_mask.SetSource(&gfx.rounded_mask(radius)?)?;
+        glow_mask.SetInsets(radius.ceil() + 1.0)?;
+        glow_shadow.SetMask(&glow_mask)?;
+        glow_shadow.SetBlurRadius(16.0 * scale)?;
+        glow_shadow.SetOffset(v3(0.0, 0.0, 0.0))?;
+        let glow_alpha = (u16::from(theme.glow_strength) * 160 / 100) as u8;
+        glow_shadow.SetColor(rgba(
+            theme.tint.R,
+            theme.tint.G,
+            theme.tint.B,
+            glow_alpha,
+        ))?;
+        let glow_host = c.CreateSpriteVisual()?;
+        glow_host.SetShadow(&glow_shadow)?;
+        layers.InsertAtTop(&glow_host)?;
 
         let stroke = scale.max(1.0);
         let GlassSurface {
@@ -392,7 +412,7 @@ impl Scene {
             label_gap: 8.0 * scale,
             indicator_size,
             indicator_y: indicator_y(layout.height, scale),
-            frames: [shadow_host.cast()?, glass.cast()?, rim.cast()?],
+            frames: [shadow_host.cast()?, glow_host.cast()?, glass.cast()?, rim.cast()?],
             holiday,
             outline,
             rim_geometry,
