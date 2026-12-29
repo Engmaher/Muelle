@@ -438,7 +438,7 @@ impl App {
         }
         if let Some(view) = &self.folder_stack
             && (popup_context_changed
-                || !view.matches_context(Theme::for_dock(key.look, key.dock_tint), key.scale, key.edge)
+                || !view.matches_context(Theme::for_dock(key.look, key.dock_tint, key.dock_opacity), key.scale, key.edge)
                 || self.pinned_folder(&view.root_folder).is_none())
         {
             self.close_folder_stack();
@@ -456,7 +456,7 @@ impl App {
         }
         .scaled(scale);
         metrics.edge_padding = edge_padding;
-        let theme = Theme::for_dock(key.look, key.dock_tint);
+        let theme = Theme::for_dock(key.look, key.dock_tint, key.dock_opacity);
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
         let screen_width = (screen.right - screen.left) as f32;
