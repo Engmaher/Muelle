@@ -428,7 +428,11 @@ impl App {
             .is_some_and(|stage| stage.key.screen != key.screen);
         if let Some(view) = &self.group_view
             && (popup_context_changed
-                || !view.matches_context(Theme::for_dock(key.look, key.dock_tint, key.dock_opacity), key.scale, key.edge)
+                || !view.matches_context(
+                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity),
+                    key.scale,
+                    key.edge,
+                )
                 || self
                     .roster
                     .group(&view.group_id)
