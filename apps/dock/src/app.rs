@@ -643,14 +643,15 @@ impl PreviewOrder {
     }
 
     fn windows_of(&self, windows: &[TrackedWindow], app: &str) -> Vec<isize> {
+        let matching: HashSet<_> = windows
+            .iter()
+            .filter(|window| window.app_id == app)
+            .map(|window| window.hwnd)
+            .collect();
         self.0
             .iter()
             .copied()
-            .filter(|hwnd| {
-                windows
-                    .iter()
-                    .any(|window| window.hwnd == *hwnd && window.app_id == app)
-            })
+            .filter(|hwnd| matching.contains(hwnd))
             .collect()
     }
 }
