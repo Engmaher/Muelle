@@ -208,3 +208,17 @@ pub(super) fn console_image(path: &Path) -> Option<bool> {
     }
     Some(u16::from_le_bytes([pe[92], pe[93]]) == 3)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::process_name_is;
+
+    #[test]
+    fn process_name_matching_is_case_insensitive_without_changing_names() {
+        let name: Vec<u16> = "CoDeX.ExE".encode_utf16().collect();
+        assert!(process_name_is(&name, "codex.exe"));
+        assert!(process_name_is(&name, "CODEX.EXE"));
+        assert!(!process_name_is(&name, "claude.exe"));
+        assert!(!process_name_is(&name, "codex.exe.extra"));
+    }
+}
