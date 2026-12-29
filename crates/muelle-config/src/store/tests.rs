@@ -249,12 +249,12 @@ fn load_fills_missing_fields_and_preserves_legacy_visibility() {
 #[test]
 fn version_one_config_enables_new_lock_and_sign_out_actions_once() -> Result<(), ConfigError> {
     let path = scratch("menu-bar-actions-upgrade");
-    fs::write(&path, r#"{"version":1,"menuBarCircleExtraActions":false}"#).map_err(
-        |source| ConfigError::Io {
+    fs::write(&path, r#"{"version":1,"menuBarCircleExtraActions":false}"#).map_err(|source| {
+        ConfigError::Io {
             path: path.clone(),
             source,
-        },
-    )?;
+        }
+    })?;
     let upgraded = load(&path)?.ok_or_else(|| ConfigError::Io {
         path: path.clone(),
         source: io::Error::new(io::ErrorKind::NotFound, "missing upgraded config"),
