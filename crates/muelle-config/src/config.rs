@@ -350,6 +350,8 @@ pub struct Config {
     /// The look of the dock, the menu bar and their menus and panels.
     /// `Auto` (the default) follows Windows' light or dark mode.
     pub appearance: Appearance,
+    /// Optional custom RGB tint for the Dock glass, as `#rrggbb`; empty follows the selected theme.
+    pub dock_tint: String,
     /// A theme of its own for the menu bar and its menus and panels (issue
     /// #54). `None`, the default, gives it the dock's `appearance`.
     pub menu_bar_appearance: Option<Appearance>,
@@ -368,6 +370,17 @@ pub struct Config {
 }
 
 impl Config {
+    /// Parses the optional Dock glass tint. Invalid imported values safely fall back to the theme.
+    #[must_use]
+    pub fn dock_tint_rgb(&self) -> Option<[u8; 3]> {
+        let hex = self.dock_tint.strip_prefix('#')?;
+        if hex.len() != 6 {
+            return None;
+        }
+        let value = u32::from_str_radix(hex, 16).ok()?;
+        Some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
+    }
+
     /// Whether Claude Code's notices have somewhere to show: the menu bar, or
     /// the Dock's AI usage card without one.
     #[must_use]
@@ -801,6 +814,7 @@ impl Default for Config {
             auto_update: true,
             language: Language::Auto,
             appearance: Appearance::Auto,
+            dock_tint: String::new(),
             menu_bar_appearance: None,
             shortcuts_folder: None,
             pinned_folders: Vec::new(),
