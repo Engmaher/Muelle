@@ -297,14 +297,9 @@ impl Scene {
         glow_mask.SetInsets(radius.ceil() + 1.0)?;
         glow_shadow.SetMask(&glow_mask)?;
         glow_shadow.SetBlurRadius(16.0 * scale)?;
-        glow_shadow.SetOffset(v3(0.0, 0.0, 0.0))?;
+        glow_shadow.SetOffset(v3(0.0, 0.0))?;
         let glow_alpha = (u16::from(theme.glow_strength) * 160 / 100) as u8;
-        glow_shadow.SetColor(rgba(
-            theme.tint.R,
-            theme.tint.G,
-            theme.tint.B,
-            glow_alpha,
-        ))?;
+        glow_shadow.SetColor(rgba(theme.tint.R, theme.tint.G, theme.tint.B, glow_alpha))?;
         let glow_host = c.CreateSpriteVisual()?;
         glow_host.SetShadow(&glow_shadow)?;
         layers.InsertAtTop(&glow_host)?;
@@ -412,7 +407,12 @@ impl Scene {
             label_gap: 8.0 * scale,
             indicator_size,
             indicator_y: indicator_y(layout.height, scale),
-            frames: [shadow_host.cast()?, glow_host.cast()?, glass.cast()?, rim.cast()?],
+            frames: [
+                shadow_host.cast()?,
+                glow_host.cast()?,
+                glass.cast()?,
+                rim.cast()?,
+            ],
             holiday,
             outline,
             rim_geometry,
