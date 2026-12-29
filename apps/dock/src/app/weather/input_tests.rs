@@ -86,6 +86,7 @@ fn mount(app: &mut App, edge: DockEdge) -> Result<(POINT, POINT)> {
             dock_opacity: app.config.dock_opacity,
             dock_rim_strength: app.config.dock_rim_strength,
             dock_sheen_strength: app.config.dock_sheen_strength,
+            dock_glow_strength: app.config.dock_glow_strength,
             holiday_theme: true,
             bin_full: false,
             auto_hide: app.config.auto_hide,
