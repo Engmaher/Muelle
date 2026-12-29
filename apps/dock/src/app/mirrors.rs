@@ -313,6 +313,7 @@ impl App {
             dock_opacity: self.config.dock_opacity,
             dock_rim_strength: self.config.dock_rim_strength,
             dock_sheen_strength: self.config.dock_sheen_strength,
+            dock_glow_strength: self.config.dock_glow_strength,
             holiday_theme: self.config.holiday_theme,
             bin_full: self.bin_full,
             // Its reserved strip follows hiding: rebuilt when that changes.
@@ -355,6 +356,7 @@ impl App {
             key.dock_opacity,
             key.dock_rim_strength,
             key.dock_sheen_strength,
+            key.dock_glow_strength,
         );
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
