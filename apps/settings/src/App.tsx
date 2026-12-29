@@ -787,7 +787,7 @@ export function App() {
                       disabled={config.iconSize === 48 && config.magnifiedSize === 77}
                       onClick={() => update({ iconSize: 48, magnifiedSize: 77 })}
                     >
-                      {t.iconTileScaleReset}
+                      {t.resetButton}
                     </button>
                   </div>
                 </Row>
