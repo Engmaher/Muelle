@@ -350,6 +350,14 @@ export interface Config {
   dockSheenStrength?: number;
   /** Coloured outer glow strength, from 0 to 100 percent; 0 disables it. */
   dockGlowStrength?: number;
+  /** Dock corner roundness percentage; 72 preserves the original shape. */
+  dockCornerRadius?: number;
+  /** Neutral Dock shadow opacity, from 0 to 100 percent. */
+  dockShadowStrength?: number;
+  /** Dock shadow blur radius in logical pixels. */
+  dockShadowBlur?: number;
+  /** Vertical Dock shadow offset in logical pixels. */
+  dockShadowOffset?: number;
   /** The menu bar's own theme; null (or missing) gives it the dock's. */
   menuBarAppearance: Appearance | null;
   /** A folder to add to the dock, which keeps it with its other folders; reads back as null. */
