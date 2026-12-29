@@ -12,7 +12,7 @@
 //! landing in Recent Apps or evicting the user's real recent apps.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     path::Path,
     sync::OnceLock,
     time::{Duration, Instant},
@@ -47,10 +47,10 @@ pub(super) struct RecentDedup {
 impl RecentDedup {
     /// Updates running `.exe` open timestamps and records short-lived closures.
     pub(super) fn observe<'a>(&mut self, running: impl IntoIterator<Item = &'a str>, now: Instant) {
-        let mut current: Vec<&'a str> = Vec::new();
+        let mut current: HashSet<&'a str> = HashSet::new();
         for id in running {
-            if is_program(id) && !current.contains(&id) {
-                current.push(id);
+            if is_program(id) {
+                current.insert(id);
             }
         }
         let mut closed = Vec::new();
