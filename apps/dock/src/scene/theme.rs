@@ -18,6 +18,8 @@ pub struct Theme {
     pub(super) sheen: u8,
     /// Strength of the Dock's coloured outer glow; zero disables it.
     pub(super) glow_strength: u8,
+    pub(super) shadow_blur: u8,
+    pub(super) shadow_offset: i8,
     /// The rim's brightness at its corners and sides (see `GlassSurface`).
     pub(super) rim: [u8; 4],
     pub(super) separator: Color,
@@ -94,6 +96,9 @@ impl Theme {
         rim_strength: u8,
         sheen_strength: u8,
         glow_strength: u8,
+        shadow_strength: u8,
+        shadow_blur: u8,
+        shadow_offset: i8,
     ) -> Self {
         let mut theme = Self::new(look);
         if let Some([r, g, b]) = custom_tint {
@@ -105,6 +110,9 @@ impl Theme {
             .map(|alpha| ((u16::from(alpha) * u16::from(rim_strength.min(100))) / 100) as u8);
         theme.sheen = ((u16::from(theme.sheen) * u16::from(sheen_strength.min(100))) / 100) as u8;
         theme.glow_strength = glow_strength.min(100);
+        theme.shadow.A = ((u16::from(theme.shadow.A) * u16::from(shadow_strength.min(100))) / 100) as u8;
+        theme.shadow_blur = shadow_blur.min(60);
+        theme.shadow_offset = shadow_offset.clamp(-30, 30);
         theme
     }
 
@@ -194,6 +202,8 @@ impl Theme {
             panel_tint,
             sheen,
             glow_strength: 0,
+            shadow_blur: 22,
+            shadow_offset: 8,
             rim,
             separator: if light {
                 rgba(0, 0, 0, 56)
@@ -266,6 +276,8 @@ impl Theme {
             panel_tint: tint,
             sheen: 0,
             glow_strength: 0,
+            shadow_blur: 22,
+            shadow_offset: 8,
             rim: [52, 32, 24, 36],
             separator: rgba(255, 255, 255, 48),
             shadow: rgba(0, 0, 0, 112),
