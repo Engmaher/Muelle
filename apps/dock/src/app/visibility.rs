@@ -750,9 +750,12 @@ impl App {
             self.refresh()?;
             self.sync_preview()?;
         }
-        // The window in front is where the user works: note where it is now.
+        // The window in front is where the user works: resolve its tracked
+        // status and visible rectangle once for the dock and every menu bar.
         let front = tracker::foreground_window();
-        if self.windows.iter().any(|window| window.hwnd == front) {
+        let front_is_tracked = self.windows.iter().any(|window| window.hwnd == front);
+        let front_rect = front_is_tracked.then(|| tracker::visible_rect(front)).flatten();
+        if front_is_tracked {
             self.remember_rect(front);
         }
         let Some(monitor) = primary_monitor() else {
@@ -794,17 +797,11 @@ impl App {
             // Intelligent hiding (issue #61): the same test as the dock's,
             // against the bar's strip.
             let covered = self.config.menu_bar_smart_hide
-                && self.windows.iter().any(|window| window.hwnd == front)
-                && tracker::visible_rect(front)
-                    .is_some_and(|rect| rects_overlap(bar.bounds(), rect));
+                && front_rect.is_some_and(|rect| rects_overlap(bar.bounds(), rect));
             if let Err(error) = bar.set_covered(&self.gfx, covered) {
                 muelle_shell::log::line(&format!("ocultación inteligente de la barra: {error:#}"));
             }
             // The copies on the other displays, each for its own display.
-            let front_rect = (self.config.menu_bar_smart_hide
-                && self.windows.iter().any(|window| window.hwnd == front))
-            .then(|| tracker::visible_rect(front))
-            .flatten();
             for (display, mirror) in bar.mirrors_mut() {
                 let full = tracker::display_is_fullscreen(display);
                 mirror_fullscreen |= full;
