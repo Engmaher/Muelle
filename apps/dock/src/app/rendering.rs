@@ -397,6 +397,7 @@ impl App {
             top_inset: self.menu_bar_inset(monitor.screen, edge),
             scale: monitor.scale,
             look: crate::appearance::current(),
+            dock_tint: self.config.dock_tint_rgb(),
             holiday_theme: self.config.holiday_theme,
             bin_full: self.bin_full,
             auto_hide: self.config.auto_hide,
@@ -426,7 +427,7 @@ impl App {
             .is_some_and(|stage| stage.key.screen != key.screen);
         if let Some(view) = &self.group_view
             && (popup_context_changed
-                || !view.matches_context(Theme::new(key.look), key.scale, key.edge)
+                || !view.matches_context(Theme::for_dock(key.look, key.dock_tint), key.scale, key.edge)
                 || self
                     .roster
                     .group(&view.group_id)
@@ -436,7 +437,7 @@ impl App {
         }
         if let Some(view) = &self.folder_stack
             && (popup_context_changed
-                || !view.matches_context(Theme::new(key.look), key.scale, key.edge)
+                || !view.matches_context(Theme::for_dock(key.look, key.dock_tint), key.scale, key.edge)
                 || self.pinned_folder(&view.root_folder).is_none())
         {
             self.close_folder_stack();
@@ -454,7 +455,7 @@ impl App {
         }
         .scaled(scale);
         metrics.edge_padding = edge_padding;
-        let theme = Theme::new(key.look);
+        let theme = Theme::for_dock(key.look, key.dock_tint);
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
         let screen_width = (screen.right - screen.left) as f32;
