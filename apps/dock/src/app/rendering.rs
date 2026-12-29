@@ -431,7 +431,13 @@ impl App {
         if let Some(view) = &self.group_view
             && (popup_context_changed
                 || !view.matches_context(
-                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity, key.dock_rim_strength, key.dock_sheen_strength),
+                    Theme::for_dock(
+                        key.look,
+                        key.dock_tint,
+                        key.dock_opacity,
+                        key.dock_rim_strength,
+                        key.dock_sheen_strength,
+                    ),
                     key.scale,
                     key.edge,
                 )
@@ -445,7 +451,13 @@ impl App {
         if let Some(view) = &self.folder_stack
             && (popup_context_changed
                 || !view.matches_context(
-                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity, key.dock_rim_strength, key.dock_sheen_strength),
+                    Theme::for_dock(
+                        key.look,
+                        key.dock_tint,
+                        key.dock_opacity,
+                        key.dock_rim_strength,
+                        key.dock_sheen_strength,
+                    ),
                     key.scale,
                     key.edge,
                 )
@@ -466,7 +478,13 @@ impl App {
         }
         .scaled(scale);
         metrics.edge_padding = edge_padding;
-        let theme = Theme::for_dock(key.look, key.dock_tint, key.dock_opacity, key.dock_rim_strength, key.dock_sheen_strength);
+        let theme = Theme::for_dock(
+                        key.look,
+                        key.dock_tint,
+                        key.dock_opacity,
+                        key.dock_rim_strength,
+                        key.dock_sheen_strength,
+                    );
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
         let screen_width = (screen.right - screen.left) as f32;
