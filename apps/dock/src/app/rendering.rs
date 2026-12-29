@@ -399,6 +399,8 @@ impl App {
             look: crate::appearance::current(),
             dock_tint: self.config.dock_tint_rgb(),
             dock_opacity: self.config.dock_opacity,
+            dock_rim_strength: self.config.dock_rim_strength,
+            dock_sheen_strength: self.config.dock_sheen_strength,
             holiday_theme: self.config.holiday_theme,
             bin_full: self.bin_full,
             auto_hide: self.config.auto_hide,
@@ -429,7 +431,7 @@ impl App {
         if let Some(view) = &self.group_view
             && (popup_context_changed
                 || !view.matches_context(
-                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity),
+                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity, key.dock_rim_strength, key.dock_sheen_strength),
                     key.scale,
                     key.edge,
                 )
@@ -443,7 +445,7 @@ impl App {
         if let Some(view) = &self.folder_stack
             && (popup_context_changed
                 || !view.matches_context(
-                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity),
+                    Theme::for_dock(key.look, key.dock_tint, key.dock_opacity, key.dock_rim_strength, key.dock_sheen_strength),
                     key.scale,
                     key.edge,
                 )
@@ -464,7 +466,7 @@ impl App {
         }
         .scaled(scale);
         metrics.edge_padding = edge_padding;
-        let theme = Theme::for_dock(key.look, key.dock_tint, key.dock_opacity);
+        let theme = Theme::for_dock(key.look, key.dock_tint, key.dock_opacity, key.dock_rim_strength, key.dock_sheen_strength);
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
         let screen_width = (screen.right - screen.left) as f32;
