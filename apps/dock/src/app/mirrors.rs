@@ -314,6 +314,10 @@ impl App {
             dock_rim_strength: self.config.dock_rim_strength,
             dock_sheen_strength: self.config.dock_sheen_strength,
             dock_glow_strength: self.config.dock_glow_strength,
+            dock_corner_radius: self.config.dock_corner_radius,
+            dock_shadow_strength: self.config.dock_shadow_strength,
+            dock_shadow_blur: self.config.dock_shadow_blur,
+            dock_shadow_offset: self.config.dock_shadow_offset,
             holiday_theme: self.config.holiday_theme,
             bin_full: self.bin_full,
             // Its reserved strip follows hiding: rebuilt when that changes.
@@ -357,6 +361,9 @@ impl App {
             key.dock_rim_strength,
             key.dock_sheen_strength,
             key.dock_glow_strength,
+            key.dock_shadow_strength,
+            key.dock_shadow_blur,
+            key.dock_shadow_offset,
         );
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
