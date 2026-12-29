@@ -78,9 +78,7 @@ pub(super) fn active_clients() -> ActiveClients {
                 active.0[Provider::Zai as usize] = true;
             } else if process_name_is(name, "gemini.exe") {
                 active.0[Provider::Gemini as usize] = true;
-            } else if process_name_is(name, "antigravity.exe")
-                || process_name_is(name, "agy.exe")
-            {
+            } else if process_name_is(name, "antigravity.exe") || process_name_is(name, "agy.exe") {
                 active.0[Provider::Gemini as usize] = true;
                 antigravity = true;
             }
