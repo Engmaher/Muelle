@@ -27,7 +27,8 @@ export type AppearanceTexts = {
   dockThemes: string; dockThemeName: string; dockThemeNameHint: string;
   dockThemeSave: string; dockThemeApply: string; dockThemeDelete: string; dockThemesEmpty: string;
 };
-export type Texts = typeof en & AppearanceTexts & ExplorerTexts;
+export type ExplorerStatusTexts = { explorerOn: string; explorerOff: string };
+export type Texts = typeof en & AppearanceTexts & ExplorerTexts & ExplorerStatusTexts;
 export type ResolvedLanguage = Exclude<Language, "auto">;
 
 export type ExplorerTexts = {
@@ -292,6 +293,24 @@ const EXPLORER_TEXTS: Record<ResolvedLanguage, ExplorerTexts> = {
   tr: { explorerIntro:"Dosya Gezgini'nin kullandığı Windows görünümünü özelleştirin; tüm özgün işlevleri koruyun.", explorerSystemWide:"Bu tercihler Windows genelinde geçerlidir ve diğer uygulamaları da etkileyebilir.", explorerReadError:"Windows görünüm tercihleri okunamadı.", explorerAppsTheme:"Uygulama teması", explorerWindowsTheme:"Windows teması", explorerTransparency:"Saydamlık efektleri", explorerAccentColor:"Windows vurgu rengi", explorerControlsTitle:"Görünüm denetimleri", explorerColors:"Renkler, açık/koyu mod ve saydamlık", explorerBackground:"Masaüstü arka planı", explorerThemes:"Windows temaları", explorerEffects:"Animasyon ve görsel efektler", explorerOpenSettings:"Ayarları aç", explorerLimitsTitle:"Windows'un güvenli biçimde değiştirilmesine izin vermediği öğeler", explorerToolbarLimit:"Desteklenen Windows API'leri Dosya Gezgini araç çubuğunun bağımsız olarak yeniden tasarlanmasına izin vermez.", explorerFolderBackgroundLimit:"Windows her klasör için farklı arka planı desteklemez.", explorerCornersLimit:"Her Gezgin penceresinin köşe yarıçapı ve gölgesi ayrı ayarlanamaz.", explorerSafeNote:"Elia, Windows Ayarları bağlantılarını ve salt okunur sistem tercihlerini kullanır; korunan sistem dosyalarını değiştirmez." }
 };
 
+
+const EXPLORER_STATUS_TEXTS: Record<ResolvedLanguage, ExplorerStatusTexts> = {
+  en: { explorerOn:"On", explorerOff:"Off" },
+  es: { explorerOn:"Activado", explorerOff:"Desactivado" },
+  fr: { explorerOn:"Activé", explorerOff:"Désactivé" },
+  de: { explorerOn:"Ein", explorerOff:"Aus" },
+  zh: { explorerOn:"开启", explorerOff:"关闭" },
+  "zh-TW": { explorerOn:"開啟", explorerOff:"關閉" },
+  hi: { explorerOn:"चालू", explorerOff:"बंद" },
+  ar: { explorerOn:"مفعّل", explorerOff:"متوقف" },
+  bn: { explorerOn:"চালু", explorerOff:"বন্ধ" },
+  pt: { explorerOn:"Ativado", explorerOff:"Desativado" },
+  ru: { explorerOn:"Включено", explorerOff:"Выключено" },
+  ko: { explorerOn:"켜짐", explorerOff:"꺼짐" },
+  fa: { explorerOn:"روشن", explorerOff:"خاموش" },
+  tr: { explorerOn:"Açık", explorerOff:"Kapalı" }
+};
+
 export function textsFor(language: ResolvedLanguage): Texts {
-  return { ...TEXTS[language], ...APPEARANCE_TEXTS[language], ...EXPLORER_TEXTS[language] };
+  return { ...TEXTS[language], ...APPEARANCE_TEXTS[language], ...EXPLORER_TEXTS[language], ...EXPLORER_STATUS_TEXTS[language] };
 }
