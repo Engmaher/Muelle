@@ -220,7 +220,27 @@ fn set_window_composition_attribute_fn() -> Option<SetWindowCompositionAttribute
 /// Assumes the dark theme on read failure (the Windows 11 shell default).
 #[must_use]
 pub fn uses_light_theme() -> bool {
-    personalize(w!("SystemUsesLightTheme")).is_some_and(|value| value != 0)
+    system_uses_light_theme().unwrap_or(false)
+}
+
+/// The app color preference exposed by Windows Personalization.
+/// `None` means Windows did not expose a readable value.
+#[must_use]
+pub fn app_uses_light_theme() -> Option<bool> {
+    personalize(w!("AppsUseLightTheme")).map(|value| value != 0)
+}
+
+/// The system/shell color preference exposed by Windows Personalization.
+#[must_use]
+pub fn system_uses_light_theme() -> Option<bool> {
+    personalize(w!("SystemUsesLightTheme")).map(|value| value != 0)
+}
+
+/// The Windows transparency-effects preference, independent of whether
+/// the current device can render a particular backdrop material.
+#[must_use]
+pub fn transparency_preference() -> Option<bool> {
+    personalize(w!("EnableTransparency")).map(|value| value != 0)
 }
 
 /// Returns `true` while Windows draws see-through surfaces: "Transparency
