@@ -309,6 +309,8 @@ impl App {
             top_inset: self.menu_bar_inset(monitor.screen, edge),
             scale: monitor.scale,
             look: crate::appearance::current(),
+            dock_tint: self.config.dock_tint_rgb(),
+            dock_opacity: self.config.dock_opacity,
             holiday_theme: self.config.holiday_theme,
             bin_full: self.bin_full,
             // Its reserved strip follows hiding: rebuilt when that changes.
@@ -345,7 +347,7 @@ impl App {
         }
         .scaled(scale);
         metrics.edge_padding = edge_padding;
-        let theme = Theme::new(key.look);
+        let theme = Theme::for_dock(key.look, key.dock_tint, key.dock_opacity);
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
         let screen_width = (screen.right - screen.left) as f32;
