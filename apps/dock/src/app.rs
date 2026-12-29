@@ -769,6 +769,10 @@ struct StageKey {
     dock_tint: Option<[u8; 3]>,
     /// User-selected opacity for the Dock glass material.
     dock_opacity: u8,
+    /// User-selected brightness of the Dock glass rim.
+    dock_rim_strength: u8,
+    /// User-selected strength of the Dock glass sheen.
+    dock_sheen_strength: u8,
     /// The Santa hat and the snow (`Config::holiday_theme`).
     holiday_theme: bool,
     bin_full: bool,
@@ -1151,6 +1155,8 @@ mod stage_key_tests {
             look: crate::appearance::resolve(muelle_config::Appearance::Dark, false, false),
             dock_tint: None,
             dock_opacity: 100,
+            dock_rim_strength: 100,
+            dock_sheen_strength: 100,
             holiday_theme: true,
             bin_full: false,
             auto_hide: false,
