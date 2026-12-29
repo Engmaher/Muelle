@@ -1704,7 +1704,7 @@ export function App() {
                     >
                       <Toggle
                         label={t.menuBarCircleExtraActions}
-                        checked={config.menuBarCircleExtraActions ?? false}
+                        checked={config.menuBarCircleExtraActions ?? true}
                         onChange={(menuBarCircleExtraActions) => update({ menuBarCircleExtraActions })}
                       />
                     </SubRow>
