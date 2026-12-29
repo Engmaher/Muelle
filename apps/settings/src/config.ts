@@ -293,6 +293,10 @@ export interface Config {
   menuBarDimInactive?: boolean;
   /** An always visible bar takes the maximized window's colour. */
   menuBarWindowTint?: boolean;
+  /** Optional custom menu bar surface tint (`#rrggbb`); empty follows its theme. */
+  menuBarTint?: string;
+  /** Menu bar surface opacity percentage; 100 preserves the selected material. */
+  menuBarOpacity?: number;
   /** Whether the island shows in the menu bar. */
   menuBarIsland?: boolean;
   /** Where the island sits; "auto" keeps each style's own place. */

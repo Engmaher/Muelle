@@ -218,6 +218,10 @@ pub struct Config {
     /// An always visible bar takes the colour of the maximized window under
     /// it, keeping the blur. Off by default.
     pub menu_bar_window_tint: bool,
+    /// Optional custom tint for the menu bar surface; empty follows its appearance.
+    pub menu_bar_tint: String,
+    /// Opacity of the menu bar surface, from 0 (transparent) to 100 (unchanged).
+    pub menu_bar_opacity: u8,
     /// The island with music and AI usage in the menu bar. On by default.
     pub menu_bar_island: bool,
     /// Where the island sits along the bar.
@@ -414,6 +418,15 @@ impl Config {
         if hex.len() != 6 {
             return None;
         }
+        let value = u32::from_str_radix(hex, 16).ok()?;
+        Some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
+    }
+
+    /// Parses the optional menu bar tint. Invalid imported values safely fall back to the selected appearance.
+    #[must_use]
+    pub fn menu_bar_tint_rgb(&self) -> Option<[u8; 3]> {
+        let hex = self.menu_bar_tint.strip_prefix('#')?;
+        if hex.len() != 6 { return None; }
         let value = u32::from_str_radix(hex, 16).ok()?;
         Some([(value >> 16) as u8, (value >> 8) as u8, value as u8])
     }
@@ -813,6 +826,8 @@ impl Default for Config {
             menu_bar_all_displays: true,
             menu_bar_dim_inactive: false,
             menu_bar_window_tint: false,
+            menu_bar_tint: String::new(),
+            menu_bar_opacity: 100,
             menu_bar_island: true,
             menu_bar_island_position: IslandPosition::Auto,
             menu_bar_usage_separate: false,

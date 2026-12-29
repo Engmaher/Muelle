@@ -1549,6 +1549,25 @@ export function App() {
               {config.menuBar ? (
                 <>
                   <Card title={t.menuBarLook}>
+                    <Row label={t.menuBarGlassColor} hint={t.menuBarGlassColorHint}>
+                      <div className="slider-with-reset">
+                        <input type="color" aria-label={t.menuBarGlassColor}
+                          value={config.menuBarTint || "#159fbd"}
+                          onChange={(event) => update({ menuBarTint: event.target.value })} />
+                        <button type="button" className="push" disabled={!config.menuBarTint}
+                          onClick={() => update({ menuBarTint: "" })}>{t.reset}</button>
+                      </div>
+                    </Row>
+                    <Row label={t.menuBarTransparency} hint={t.menuBarTransparencyHint}>
+                      <div className="slider-with-reset">
+                        <input type="range" aria-label={t.menuBarTransparency} min={0} max={100} step={1}
+                          value={config.menuBarOpacity ?? 100}
+                          onChange={(event) => update({ menuBarOpacity: Number(event.target.value) })} />
+                        <output>{config.menuBarOpacity ?? 100}%</output>
+                        <button type="button" className="push" disabled={(config.menuBarOpacity ?? 100) === 100}
+                          onClick={() => update({ menuBarOpacity: 100 })}>{t.reset}</button>
+                      </div>
+                    </Row>
                     <Row label={t.menuBarIconSize}>
                       <Slider
                         label={t.menuBarIconSize}

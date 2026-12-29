@@ -26,6 +26,8 @@ export type AppearanceTexts = {
   dockShadowVerticalOffset: string; dockShadowVerticalOffsetHint: string;
   dockThemes: string; dockThemeName: string; dockThemeNameHint: string;
   dockThemeSave: string; dockThemeApply: string; dockThemeDelete: string; dockThemesEmpty: string;
+  menuBarGlassColor: string; menuBarGlassColorHint: string;
+  menuBarTransparency: string; menuBarTransparencyHint: string;
 };
 export type ExplorerStatusTexts = { explorerOn: string; explorerOff: string };
 export type Texts = typeof en & AppearanceTexts & ExplorerTexts & ExplorerStatusTexts;
@@ -102,7 +104,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock shadow blur",dockShadowBlurHint:"Control how soft or sharp the Dock shadow appears.",
     dockShadowVerticalOffset:"Dock shadow vertical offset",dockShadowVerticalOffsetHint:"Move the shadow up or down relative to the Dock.",
     dockThemes:"Saved appearance themes",dockThemeName:"Theme name",dockThemeNameHint:"Save the current Dock glass, lighting, corners, shadows and menu bar appearance.",
-    dockThemeSave:"Save theme",dockThemeApply:"Apply",dockThemeDelete:"Delete",dockThemesEmpty:"No saved themes yet."
+    dockThemeSave:"Save theme",dockThemeApply:"Apply",dockThemeDelete:"Delete",dockThemesEmpty:"No saved themes yet.",
+    menuBarGlassColor:"Menu bar glass color",menuBarGlassColorHint:"Choose a custom tint for the top bar, or reset to its selected appearance.",
+    menuBarTransparency:"Menu bar transparency",menuBarTransparencyHint:"Adjust the top bar surface opacity. At 0% it is fully transparent; 100% preserves the selected material."
   },
   ar: {
     dockGlassColor:"لون زجاج Dock",dockGlassColorHint:"اختر لوناً مخصصاً لزجاج Dock أو ارجع إلى لون السمة المحددة.",
@@ -115,7 +119,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"نعومة ظل Dock",dockShadowBlurHint:"تحكم بمدى نعومة الظل أو حدّته.",
     dockShadowVerticalOffset:"الإزاحة الرأسية للظل",dockShadowVerticalOffsetHint:"حرّك الظل إلى الأعلى أو الأسفل بالنسبة إلى Dock.",
     dockThemes:"سمات المظهر المحفوظة",dockThemeName:"اسم السمة",dockThemeNameHint:"احفظ إعدادات زجاج Dock والإضاءة والزوايا والظلال ومظهر شريط القوائم الحالية.",
-    dockThemeSave:"حفظ السمة",dockThemeApply:"تطبيق",dockThemeDelete:"حذف",dockThemesEmpty:"لا توجد سمات محفوظة بعد."
+    dockThemeSave:"حفظ السمة",dockThemeApply:"تطبيق",dockThemeDelete:"حذف",dockThemesEmpty:"لا توجد سمات محفوظة بعد.",
+    menuBarGlassColor:"لون زجاج شريط القوائم",menuBarGlassColorHint:"اختر لوناً مخصصاً للشريط العلوي أو أعده إلى مظهره المحدد.",
+    menuBarTransparency:"شفافية شريط القوائم",menuBarTransparencyHint:"تحكم بعتامة سطح الشريط العلوي. عند 0% يصبح شفافاً بالكامل، وعند 100% يحتفظ بالمظهر المحدد."
   },
   es: {
     dockGlassColor:"Color del cristal del Dock",dockGlassColorHint:"Elige un tinte personalizado o vuelve al tema seleccionado.",
@@ -128,7 +134,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Desenfoque de la sombra del Dock",dockShadowBlurHint:"Controla si la sombra se ve suave o nítida.",
     dockShadowVerticalOffset:"Desplazamiento vertical de la sombra",dockShadowVerticalOffsetHint:"Mueve la sombra hacia arriba o abajo respecto al Dock.",
     dockThemes:"Temas de apariencia guardados",dockThemeName:"Nombre del tema",dockThemeNameHint:"Guarda los ajustes actuales del cristal, luz, esquinas, sombras y barra de menús.",
-    dockThemeSave:"Guardar tema",dockThemeApply:"Aplicar",dockThemeDelete:"Eliminar",dockThemesEmpty:"Todavía no hay temas guardados."
+    dockThemeSave:"Guardar tema",dockThemeApply:"Aplicar",dockThemeDelete:"Eliminar",dockThemesEmpty:"Todavía no hay temas guardados.",
+    menuBarGlassColor:"Color del cristal de la barra",menuBarGlassColorHint:"Elige un tinte personalizado para la barra superior o vuelve a su apariencia seleccionada.",
+    menuBarTransparency:"Transparencia de la barra",menuBarTransparencyHint:"Ajusta la opacidad de la barra superior. 0 % es totalmente transparente; 100 % conserva el material elegido."
   },
   fr: {
     dockGlassColor:"Couleur du verre du Dock",dockGlassColorHint:"Choisissez une teinte personnalisée ou revenez au thème sélectionné.",
@@ -141,7 +149,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Flou de l’ombre du Dock",dockShadowBlurHint:"Réglez la douceur ou la netteté de l’ombre.",
     dockShadowVerticalOffset:"Décalage vertical de l’ombre",dockShadowVerticalOffsetHint:"Déplacez l’ombre vers le haut ou le bas.",
     dockThemes:"Thèmes d’apparence enregistrés",dockThemeName:"Nom du thème",dockThemeNameHint:"Enregistrez les réglages actuels du verre, de la lumière, des coins, des ombres et de la barre de menus.",
-    dockThemeSave:"Enregistrer le thème",dockThemeApply:"Appliquer",dockThemeDelete:"Supprimer",dockThemesEmpty:"Aucun thème enregistré."
+    dockThemeSave:"Enregistrer le thème",dockThemeApply:"Appliquer",dockThemeDelete:"Supprimer",dockThemesEmpty:"Aucun thème enregistré.",
+    menuBarGlassColor:"Couleur du verre de la barre",menuBarGlassColorHint:"Choisissez une teinte personnalisée pour la barre supérieure ou revenez à son apparence sélectionnée.",
+    menuBarTransparency:"Transparence de la barre",menuBarTransparencyHint:"Réglez l’opacité de la barre supérieure. 0 % est transparent ; 100 % conserve le matériau choisi."
   },
   de: {
     dockGlassColor:"Dock-Glasfarbe",dockGlassColorHint:"Wähle eine eigene Tönung oder setze das ausgewählte Design zurück.",
@@ -154,7 +164,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock-Schattenunschärfe",dockShadowBlurHint:"Steuere, wie weich oder scharf der Schatten erscheint.",
     dockShadowVerticalOffset:"Vertikaler Schattenversatz",dockShadowVerticalOffsetHint:"Verschiebe den Schatten nach oben oder unten.",
     dockThemes:"Gespeicherte Erscheinungsbilder",dockThemeName:"Designname",dockThemeNameHint:"Speichere die aktuellen Glas-, Licht-, Ecken-, Schatten- und Menüleisteneinstellungen.",
-    dockThemeSave:"Design speichern",dockThemeApply:"Anwenden",dockThemeDelete:"Löschen",dockThemesEmpty:"Noch keine Designs gespeichert."
+    dockThemeSave:"Design speichern",dockThemeApply:"Anwenden",dockThemeDelete:"Löschen",dockThemesEmpty:"Noch keine Designs gespeichert.",
+    menuBarGlassColor:"Glasfarbe der Menüleiste",menuBarGlassColorHint:"Wähle eine eigene Tönung für die obere Leiste oder setze sie auf das ausgewählte Design zurück.",
+    menuBarTransparency:"Transparenz der Menüleiste",menuBarTransparencyHint:"Lege die Deckkraft der oberen Leiste fest. 0 % ist vollständig transparent; 100 % behält das gewählte Material."
   },
   zh: {
     dockGlassColor:"Dock 玻璃颜色",dockGlassColorHint:"为 Dock 选择自定义色调，或恢复所选主题。",
@@ -167,7 +179,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock 阴影模糊",dockShadowBlurHint:"控制阴影的柔和或锐利程度。",
     dockShadowVerticalOffset:"阴影垂直偏移",dockShadowVerticalOffsetHint:"相对于 Dock 向上或向下移动阴影。",
     dockThemes:"已保存的外观主题",dockThemeName:"主题名称",dockThemeNameHint:"保存当前玻璃、光效、圆角、阴影和菜单栏外观设置。",
-    dockThemeSave:"保存主题",dockThemeApply:"应用",dockThemeDelete:"删除",dockThemesEmpty:"尚未保存主题。"
+    dockThemeSave:"保存主题",dockThemeApply:"应用",dockThemeDelete:"删除",dockThemesEmpty:"尚未保存主题。",
+    menuBarGlassColor:"菜单栏玻璃颜色",menuBarGlassColorHint:"为顶部栏选择自定义色调，或恢复所选外观。",
+    menuBarTransparency:"菜单栏透明度",menuBarTransparencyHint:"调整顶部栏表面的不透明度。0% 为完全透明；100% 保留所选材质。"
   },
   "zh-TW": {
     dockGlassColor:"Dock 玻璃顏色",dockGlassColorHint:"為 Dock 選擇自訂色調，或還原所選主題。",
@@ -180,7 +194,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock 陰影模糊",dockShadowBlurHint:"控制陰影的柔和或銳利程度。",
     dockShadowVerticalOffset:"陰影垂直位移",dockShadowVerticalOffsetHint:"相對於 Dock 向上或向下移動陰影。",
     dockThemes:"已儲存的外觀主題",dockThemeName:"主題名稱",dockThemeNameHint:"儲存目前玻璃、光效、圓角、陰影與選單列外觀設定。",
-    dockThemeSave:"儲存主題",dockThemeApply:"套用",dockThemeDelete:"刪除",dockThemesEmpty:"尚未儲存主題。"
+    dockThemeSave:"儲存主題",dockThemeApply:"套用",dockThemeDelete:"刪除",dockThemesEmpty:"尚未儲存主題。",
+    menuBarGlassColor:"選單列玻璃色彩",menuBarGlassColorHint:"為頂端列選擇自訂色調，或還原為目前外觀。",
+    menuBarTransparency:"選單列透明度",menuBarTransparencyHint:"調整頂端列表面的不透明度。0% 為完全透明；100% 保留所選材質。"
   },
   hi: {
     dockGlassColor:"Dock ग्लास का रंग",dockGlassColorHint:"Dock के लिए अपना रंग चुनें या चुनी हुई थीम पर लौटें।",
@@ -193,7 +209,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock छाया धुंधलापन",dockShadowBlurHint:"छाया को नरम या तीखा नियंत्रित करें।",
     dockShadowVerticalOffset:"छाया का ऊर्ध्वाधर स्थान",dockShadowVerticalOffsetHint:"छाया को Dock के सापेक्ष ऊपर या नीचे ले जाएँ।",
     dockThemes:"सहेजी गई रूप-थीम",dockThemeName:"थीम का नाम",dockThemeNameHint:"वर्तमान ग्लास, रोशनी, कोने, छाया और मेनू बार का रूप सहेजें।",
-    dockThemeSave:"थीम सहेजें",dockThemeApply:"लागू करें",dockThemeDelete:"हटाएँ",dockThemesEmpty:"अभी कोई थीम सहेजी नहीं गई है।"
+    dockThemeSave:"थीम सहेजें",dockThemeApply:"लागू करें",dockThemeDelete:"हटाएँ",dockThemesEmpty:"अभी कोई थीम सहेजी नहीं गई है।",
+    menuBarGlassColor:"मेनू बार के ग्लास का रंग",menuBarGlassColorHint:"ऊपरी बार के लिए कस्टम रंग चुनें या चुने गए रूप पर लौटें।",
+    menuBarTransparency:"मेनू बार की पारदर्शिता",menuBarTransparencyHint:"ऊपरी बार की अपारदर्शिता समायोजित करें। 0% पूरी तरह पारदर्शी है; 100% चुनी हुई सामग्री बनाए रखता है।"
   },
   bn: {
     dockGlassColor:"Dock গ্লাসের রং",dockGlassColorHint:"Dock-এর জন্য কাস্টম রং বেছে নিন অথবা নির্বাচিত থিমে ফিরুন।",
@@ -206,7 +224,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock ছায়ার ঝাপসা",dockShadowBlurHint:"ছায়া কতটা নরম বা তীক্ষ্ণ হবে নিয়ন্ত্রণ করুন।",
     dockShadowVerticalOffset:"ছায়ার উল্লম্ব সরণ",dockShadowVerticalOffsetHint:"Dock-এর তুলনায় ছায়াকে ওপর বা নিচে সরান।",
     dockThemes:"সংরক্ষিত চেহারার থিম",dockThemeName:"থিমের নাম",dockThemeNameHint:"বর্তমান গ্লাস, আলো, কোণ, ছায়া ও মেনু বারের চেহারা সংরক্ষণ করুন।",
-    dockThemeSave:"থিম সংরক্ষণ",dockThemeApply:"প্রয়োগ",dockThemeDelete:"মুছুন",dockThemesEmpty:"এখনও কোনো থিম সংরক্ষিত নেই।"
+    dockThemeSave:"থিম সংরক্ষণ",dockThemeApply:"প্রয়োগ",dockThemeDelete:"মুছুন",dockThemesEmpty:"এখনও কোনো থিম সংরক্ষিত নেই।",
+    menuBarGlassColor:"মেনু বারের গ্লাসের রং",menuBarGlassColorHint:"উপরের বারের জন্য নিজস্ব রং বেছে নিন অথবা নির্বাচিত চেহারায় ফিরুন।",
+    menuBarTransparency:"মেনু বারের স্বচ্ছতা",menuBarTransparencyHint:"উপরের বারের অস্বচ্ছতা নিয়ন্ত্রণ করুন। ০% সম্পূর্ণ স্বচ্ছ; ১০০% নির্বাচিত উপাদান অপরিবর্তিত রাখে।"
   },
   pt: {
     dockGlassColor:"Cor do vidro do Dock",dockGlassColorHint:"Escolha uma tonalidade personalizada ou volte ao tema selecionado.",
@@ -219,7 +239,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Desfoque da sombra do Dock",dockShadowBlurHint:"Controle se a sombra fica mais suave ou nítida.",
     dockShadowVerticalOffset:"Deslocamento vertical da sombra",dockShadowVerticalOffsetHint:"Mova a sombra para cima ou para baixo em relação ao Dock.",
     dockThemes:"Temas de aparência salvos",dockThemeName:"Nome do tema",dockThemeNameHint:"Salve as configurações atuais de vidro, luz, cantos, sombras e barra de menus.",
-    dockThemeSave:"Salvar tema",dockThemeApply:"Aplicar",dockThemeDelete:"Excluir",dockThemesEmpty:"Ainda não há temas salvos."
+    dockThemeSave:"Salvar tema",dockThemeApply:"Aplicar",dockThemeDelete:"Excluir",dockThemesEmpty:"Ainda não há temas salvos.",
+    menuBarGlassColor:"Cor do vidro da barra",menuBarGlassColorHint:"Escolha uma tonalidade personalizada para a barra superior ou restaure a aparência selecionada.",
+    menuBarTransparency:"Transparência da barra",menuBarTransparencyHint:"Ajuste a opacidade da barra superior. 0% é totalmente transparente; 100% mantém o material escolhido."
   },
   ru: {
     dockGlassColor:"Цвет стекла Dock",dockGlassColorHint:"Выберите оттенок Dock или вернитесь к выбранной теме.",
@@ -232,7 +254,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Размытие тени Dock",dockShadowBlurHint:"Настройте мягкость или чёткость тени.",
     dockShadowVerticalOffset:"Вертикальное смещение тени",dockShadowVerticalOffsetHint:"Сдвигайте тень вверх или вниз относительно Dock.",
     dockThemes:"Сохранённые темы оформления",dockThemeName:"Название темы",dockThemeNameHint:"Сохраните параметры стекла, света, углов, теней и строки меню.",
-    dockThemeSave:"Сохранить тему",dockThemeApply:"Применить",dockThemeDelete:"Удалить",dockThemesEmpty:"Сохранённых тем пока нет."
+    dockThemeSave:"Сохранить тему",dockThemeApply:"Применить",dockThemeDelete:"Удалить",dockThemesEmpty:"Сохранённых тем пока нет.",
+    menuBarGlassColor:"Цвет стекла строки меню",menuBarGlassColorHint:"Выберите собственный оттенок верхней панели или вернитесь к выбранному оформлению.",
+    menuBarTransparency:"Прозрачность строки меню",menuBarTransparencyHint:"Настройте непрозрачность верхней панели. 0% — полностью прозрачная; 100% сохраняет выбранный материал."
   },
   ko: {
     dockGlassColor:"Dock 유리 색상",dockGlassColorHint:"Dock의 사용자 지정 색조를 선택하거나 선택한 테마로 되돌립니다.",
@@ -245,7 +269,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock 그림자 흐림",dockShadowBlurHint:"그림자의 부드러움 또는 선명도를 조절합니다.",
     dockShadowVerticalOffset:"그림자 세로 오프셋",dockShadowVerticalOffsetHint:"Dock을 기준으로 그림자를 위나 아래로 이동합니다.",
     dockThemes:"저장된 모양 테마",dockThemeName:"테마 이름",dockThemeNameHint:"현재 유리, 조명, 모서리, 그림자 및 메뉴 막대 모양을 저장합니다.",
-    dockThemeSave:"테마 저장",dockThemeApply:"적용",dockThemeDelete:"삭제",dockThemesEmpty:"저장된 테마가 없습니다."
+    dockThemeSave:"테마 저장",dockThemeApply:"적용",dockThemeDelete:"삭제",dockThemesEmpty:"저장된 테마가 없습니다.",
+    menuBarGlassColor:"메뉴 막대 유리 색상",menuBarGlassColorHint:"상단 막대의 사용자 지정 색조를 선택하거나 선택한 모양으로 되돌립니다.",
+    menuBarTransparency:"메뉴 막대 투명도",menuBarTransparencyHint:"상단 막대 표면의 불투명도를 조정합니다. 0%는 완전 투명, 100%는 선택한 재질을 유지합니다."
   },
   fa: {
     dockGlassColor:"رنگ شیشه داک",dockGlassColorHint:"رنگ دلخواه شیشه داک را انتخاب کنید یا به پوسته انتخاب‌شده برگردید.",
@@ -258,7 +284,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"محو‌شدگی سایه داک",dockShadowBlurHint:"نرمی یا وضوح سایه را کنترل کنید.",
     dockShadowVerticalOffset:"جابجایی عمودی سایه",dockShadowVerticalOffsetHint:"سایه را نسبت به داک به بالا یا پایین جابه‌جا کنید.",
     dockThemes:"پوسته‌های ظاهری ذخیره‌شده",dockThemeName:"نام پوسته",dockThemeNameHint:"تنظیمات فعلی شیشه، نور، گوشه‌ها، سایه‌ها و نوار منو را ذخیره کنید.",
-    dockThemeSave:"ذخیره پوسته",dockThemeApply:"اعمال",dockThemeDelete:"حذف",dockThemesEmpty:"هنوز پوسته‌ای ذخیره نشده است."
+    dockThemeSave:"ذخیره پوسته",dockThemeApply:"اعمال",dockThemeDelete:"حذف",dockThemesEmpty:"هنوز پوسته‌ای ذخیره نشده است.",
+    menuBarGlassColor:"رنگ شیشه نوار منو",menuBarGlassColorHint:"برای نوار بالایی رنگ دلخواه انتخاب کنید یا به ظاهر انتخاب‌شده برگردید.",
+    menuBarTransparency:"شفافیت نوار منو",menuBarTransparencyHint:"میزان کدری سطح نوار بالایی را تنظیم کنید. ۰٪ کاملاً شفاف است و ۱۰۰٪ ظاهر انتخاب‌شده را حفظ می‌کند."
   },
   tr: {
     dockGlassColor:"Dock cam rengi",dockGlassColorHint:"Dock için özel bir ton seçin veya seçili temaya dönün.",
@@ -271,7 +299,9 @@ const APPEARANCE_TEXTS: Record<ResolvedLanguage, AppearanceTexts> = {
     dockShadowBlur:"Dock gölge bulanıklığı",dockShadowBlurHint:"Gölgenin yumuşaklığını veya keskinliğini ayarlayın.",
     dockShadowVerticalOffset:"Gölgenin dikey kaydırması",dockShadowVerticalOffsetHint:"Gölgeyi Dock'a göre yukarı veya aşağı taşıyın.",
     dockThemes:"Kaydedilmiş görünüm temaları",dockThemeName:"Tema adı",dockThemeNameHint:"Geçerli cam, ışık, köşe, gölge ve menü çubuğu görünümünü kaydedin.",
-    dockThemeSave:"Temayı kaydet",dockThemeApply:"Uygula",dockThemeDelete:"Sil",dockThemesEmpty:"Henüz kaydedilmiş tema yok."
+    dockThemeSave:"Temayı kaydet",dockThemeApply:"Uygula",dockThemeDelete:"Sil",dockThemesEmpty:"Henüz kaydedilmiş tema yok.",
+    menuBarGlassColor:"Menü çubuğu cam rengi",menuBarGlassColorHint:"Üst çubuk için özel bir ton seçin veya seçili görünüme sıfırlayın.",
+    menuBarTransparency:"Menü çubuğu saydamlığı",menuBarTransparencyHint:"Üst çubuğun opaklığını ayarlayın. %0 tamamen saydamdır; %100 seçili malzemeyi korur."
   }
 };
 

@@ -185,7 +185,9 @@ impl MenuBar {
             glass: look.glass,
         });
         let fills = look
+            .widgets
             .tint
+            .or(look.tint)
             .map_or(theme, |color| theme.tinted(color))
             .fills(gfx)?;
         for brush in &fills {
@@ -195,6 +197,7 @@ impl MenuBar {
                 Y: height,
             })?;
             fill.SetBrush(brush)?;
+            fill.SetOpacity(f32::from(look.widgets.opacity.min(100)) / 100.0)?;
             layers.InsertAtTop(&fill)?;
         }
 

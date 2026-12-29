@@ -325,6 +325,10 @@ pub struct MenuBarWidgets {
     pub icon: MenuBarIcon,
     /// Takes the colour of the maximized window (`Config::menu_bar_window_tint`).
     pub window_tint: bool,
+    /// A user-selected tint for the bar surface, taking precedence over window tint.
+    pub tint: Option<[u8; 3]>,
+    /// Opacity of the bar's material surface, from 0 to 100 percent.
+    pub opacity: u8,
     /// Whether the island shows (`Config::menu_bar_island`).
     pub island: bool,
     pub island_position: IslandPosition,
@@ -366,6 +370,8 @@ impl Default for MenuBarWidgets {
             circle_menu: true,
             icon: MenuBarIcon::Ring,
             window_tint: false,
+            tint: None,
+            opacity: 100,
             island: true,
             island_position: IslandPosition::Auto,
             usage_separate: false,
