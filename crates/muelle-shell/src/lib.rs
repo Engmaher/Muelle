@@ -11,6 +11,7 @@ pub mod desktop_date;
 pub mod desktop_icons;
 pub mod dock_link;
 pub mod end_task;
+pub mod explorer_appearance;
 pub mod file_manager;
 pub mod files;
 pub mod folder;
