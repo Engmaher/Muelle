@@ -553,11 +553,11 @@ test("menu bar extras keep their defaults and each saves only its own choice", a
     }
     const extraKey = "menuBarCircleExtraActions";
     const extraText = texts.en[extraKey];
-    assert.equal(checked(extraText), false, extraKey);
-    view.change(extraText, true);
+    assert.equal(checked(extraText), true, extraKey);
+    view.change(extraText, false);
     view.fire(32);
     await settle();
-    assert.deepEqual(view.calls.at(-1), { [extraKey]: true });
+    assert.deepEqual(view.calls.at(-1), { [extraKey]: false });
   } finally { unmount(); }
 });
 
