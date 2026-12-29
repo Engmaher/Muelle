@@ -85,12 +85,23 @@ pub(super) fn lens_bevel_stops(light: bool) -> &'static [(f32, Color)] {
 
 impl Theme {
     /// The Dock alone may tint its glass; menus and the menu bar keep the selected material palette.
-    pub fn for_dock(look: Look, custom_tint: Option<[u8; 3]>, opacity: u8) -> Self {
+    pub fn for_dock(
+        look: Look,
+        custom_tint: Option<[u8; 3]>,
+        opacity: u8,
+        rim_strength: u8,
+        sheen_strength: u8,
+    ) -> Self {
         let mut theme = Self::new(look);
         if let Some([r, g, b]) = custom_tint {
             theme.tint = rgba(r, g, b, theme.tint.A);
         }
         theme.tint.A = ((u16::from(theme.tint.A) * u16::from(opacity.min(100))) / 100) as u8;
+        theme.rim = theme
+            .rim
+            .map(|alpha| ((u16::from(alpha) * u16::from(rim_strength.min(100))) / 100) as u8);
+        theme.sheen =
+            ((u16::from(theme.sheen) * u16::from(sheen_strength.min(100))) / 100) as u8;
         theme
     }
 
