@@ -58,7 +58,7 @@ pub(crate) use weather::signal as weather_signal;
 
 use std::{
     cell::RefCell,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{
         OnceLock,
         atomic::{AtomicIsize, AtomicU8, AtomicU32, Ordering},
@@ -630,12 +630,13 @@ struct PreviewOrder(Vec<isize>);
 
 impl PreviewOrder {
     fn update(&mut self, windows: &[TrackedWindow]) {
-        self.0
-            .retain(|hwnd| windows.iter().any(|window| window.hwnd == *hwnd));
+        let live: HashSet<_> = windows.iter().map(|window| window.hwnd).collect();
+        self.0.retain(|hwnd| live.contains(hwnd));
+        let mut known: HashSet<_> = self.0.iter().copied().collect();
         // EnumWindows returns topmost first. Append a newly discovered batch
         // back-to-front so its frontmost (usually newest) window goes last.
         for window in windows.iter().rev() {
-            if !self.0.contains(&window.hwnd) {
+            if known.insert(window.hwnd) {
                 self.0.push(window.hwnd);
             }
         }
