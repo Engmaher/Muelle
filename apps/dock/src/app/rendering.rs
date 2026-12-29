@@ -498,6 +498,9 @@ impl App {
             key.dock_rim_strength,
             key.dock_sheen_strength,
             key.dock_glow_strength,
+            key.dock_shadow_strength,
+            key.dock_shadow_blur,
+            key.dock_shadow_offset,
         );
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
