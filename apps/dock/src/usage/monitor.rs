@@ -312,7 +312,9 @@ impl Monitor {
         let alive = Arc::clone(&self.alive);
         let hwnd = self.hwnd;
         let message = self.changed_message;
-        thread::spawn(move || {
+        let worker = thread::Builder::new()
+            .name("muelle-usage-refresh".into())
+            .spawn(move || {
             let fetched = fetch_in_child(plan).unwrap_or_else(|error| {
                 muelle_shell::log::line(&format!("uso de IA: error del proceso auxiliar: {error}"));
                 plan.unavailable()
@@ -335,6 +337,12 @@ impl Monitor {
                 }
             }
         });
+        if let Err(error) = worker {
+            self.running.store(false, Ordering::Release);
+            muelle_shell::log::line(&format!(
+                "no se pudo iniciar el monitor de uso: {error}"
+            ));
+        }
     }
 }
 
