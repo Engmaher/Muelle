@@ -663,6 +663,50 @@ export function App() {
                     </button>
                   </div>
                 </Row>
+                <Row label="Dock border brightness" hint="Adjust the brightness of the Dock's glass outline. Set to 0% to hide the highlight.">
+                  <div className="slider-with-reset">
+                    <input
+                      type="range"
+                      aria-label="Dock border brightness"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={config.dockRimStrength ?? 100}
+                      onChange={(event) => update({ dockRimStrength: Number(event.target.value) })}
+                    />
+                    <output>{config.dockRimStrength ?? 100}%</output>
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={(config.dockRimStrength ?? 100) === 100}
+                      onClick={() => update({ dockRimStrength: 100 })}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </Row>
+                <Row label="Dock glass lighting" hint="Control the soft light reflection across the Dock surface. Set to 0% to remove it.">
+                  <div className="slider-with-reset">
+                    <input
+                      type="range"
+                      aria-label="Dock glass lighting"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={config.dockSheenStrength ?? 100}
+                      onChange={(event) => update({ dockSheenStrength: Number(event.target.value) })}
+                    />
+                    <output>{config.dockSheenStrength ?? 100}%</output>
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={(config.dockSheenStrength ?? 100) === 100}
+                      onClick={() => update({ dockSheenStrength: 100 })}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </Row>
                 <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
                   <Toggle
                     label={t.menuBarThemeSame}
