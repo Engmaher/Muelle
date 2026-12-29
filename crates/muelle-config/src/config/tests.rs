@@ -21,7 +21,7 @@ fn menu_bar_extras_start_on_and_keep_saved_choices() -> Result<(), serde_json::E
     let older: Config = serde_json::from_str("{}")?;
     assert!(older.menu_bar_circle);
     assert!(older.menu_bar_circle_menu);
-    assert!(!older.menu_bar_circle_extra_actions);
+    assert!(older.menu_bar_circle_extra_actions);
     assert_eq!(older.menu_bar_icon, MenuBarIcon::Windows);
     let windows: Config = serde_json::from_str(r#"{"menuBarIcon":"windows"}"#)?;
     assert_eq!(windows.menu_bar_icon, MenuBarIcon::Windows);
@@ -38,6 +38,10 @@ fn menu_bar_extras_start_on_and_keep_saved_choices() -> Result<(), serde_json::E
     assert!(!chosen.menu_bar_circle);
     let extra: Config = serde_json::from_str(r#"{"menuBarCircleExtraActions":true}"#)?;
     assert!(extra.menu_bar_circle_extra_actions);
+    let disabled: Config = serde_json::from_str(r#"{"menuBarCircleExtraActions":false}"#)?;
+    assert!(!disabled.menu_bar_circle_extra_actions);
+    let saved_disabled: Config = serde_json::from_str(&serde_json::to_string(&disabled)?)?;
+    assert!(!saved_disabled.menu_bar_circle_extra_actions);
     let saved_extra: Config = serde_json::from_value(serde_json::to_value(&extra)?)?;
     assert!(saved_extra.menu_bar_circle_extra_actions);
     let saved: Config = serde_json::from_str(&serde_json::to_string(&chosen)?)?;
