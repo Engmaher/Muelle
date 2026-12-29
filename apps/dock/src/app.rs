@@ -775,6 +775,14 @@ struct StageKey {
     dock_sheen_strength: u8,
     /// User-selected strength of the Dock's coloured outer glow.
     dock_glow_strength: u8,
+    /// User-selected Dock corner roundness.
+    dock_corner_radius: u8,
+    /// User-selected Dock shadow opacity.
+    dock_shadow_strength: u8,
+    /// User-selected Dock shadow blur.
+    dock_shadow_blur: u8,
+    /// User-selected vertical Dock shadow offset.
+    dock_shadow_offset: i8,
     /// The Santa hat and the snow (`Config::holiday_theme`).
     holiday_theme: bool,
     bin_full: bool,
