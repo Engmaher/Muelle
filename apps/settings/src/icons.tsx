@@ -6,13 +6,14 @@
 
 import type { ReactNode } from "react";
 
-export type SectionId = "appearance" | "dock" | "desktop" | "windows" | "menubar" | "island" | "search" | "system";
+export type SectionId = "appearance" | "dock" | "desktop" | "windows" | "explorer" | "menubar" | "island" | "search" | "system";
 
 const TILES: Record<SectionId, [string, string]> = {
   appearance: ["#5c5c62", "#1c1c1e"],
   dock: ["#4aa3ff", "#0a6cf0"],
   desktop: ["#5ad0c8", "#17978f"],
   windows: ["#b57bff", "#7d3ff0"],
+  explorer: ["#f0b64b", "#c47b12"],
   menubar: ["#ff9f45", "#f0640a"],
   island: ["#ff6b8f", "#e0245e"],
   search: ["#4fd08a", "#17944f"],
@@ -44,6 +45,12 @@ const GLYPHS: Record<SectionId, ReactNode> = {
     </>
   ),
   // Two overlapping windows.
+  explorer: (
+    <>
+      <path d="M4.5 7.5h6l1.5 1.7h7.5v8.3a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z" fill="#fff"/>
+      <path d="M4.5 9.2h15" stroke="#c47b12" strokeWidth="1.2"/>
+    </>
+  ),
   windows: (
     <>
       <rect x="4.5" y="5.5" width="11" height="8.5" rx="1.4" fill="#fff" opacity="0.55" />
