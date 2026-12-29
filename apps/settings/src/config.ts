@@ -344,6 +344,10 @@ export interface Config {
   dockTint?: string;
   /** Dock glass opacity percentage; 100 keeps the selected material unchanged. */
   dockOpacity?: number;
+  /** Dock glass rim highlight strength, from 0 to 100 percent. */
+  dockRimStrength?: number;
+  /** Dock glass sheen highlight strength, from 0 to 100 percent. */
+  dockSheenStrength?: number;
   /** The menu bar's own theme; null (or missing) gives it the dock's. */
   menuBarAppearance: Appearance | null;
   /** A folder to add to the dock, which keeps it with its other folders; reads back as null. */
