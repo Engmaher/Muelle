@@ -116,6 +116,19 @@ fn open_explorer_appearance_settings() -> Result<(), String> {
     launcher::open("ms-settings:personalization-colors").map_err(|error| error.to_string())
 }
 
+/// Opens only allow-listed Windows personalization pages.
+#[tauri::command]
+fn open_explorer_personalization(page: String) -> Result<(), String> {
+    let uri = match page.as_str() {
+        "colors" => "ms-settings:personalization-colors",
+        "background" => "ms-settings:personalization-background",
+        "themes" => "ms-settings:themes",
+        "effects" => "ms-settings:easeofaccess-visualeffects",
+        _ => return Err("Unsupported Windows personalization page".to_string()),
+    };
+    launcher::open(uri).map_err(|error| error.to_string())
+}
+
 #[tauri::command]
 async fn windows_preferences() -> Result<WindowsPreferences, String> {
     tauri::async_runtime::spawn_blocking(|| WindowsPreferences {
@@ -630,6 +643,7 @@ fn main() {
             windows_preferences,
             explorer_appearance_snapshot,
             open_explorer_appearance_settings,
+            open_explorer_personalization,
             open_animation_settings,
             pick_folder,
             pick_clock_target,
