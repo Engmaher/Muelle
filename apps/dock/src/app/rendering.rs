@@ -401,6 +401,7 @@ impl App {
             dock_opacity: self.config.dock_opacity,
             dock_rim_strength: self.config.dock_rim_strength,
             dock_sheen_strength: self.config.dock_sheen_strength,
+            dock_glow_strength: self.config.dock_glow_strength,
             holiday_theme: self.config.holiday_theme,
             bin_full: self.bin_full,
             auto_hide: self.config.auto_hide,
@@ -437,6 +438,7 @@ impl App {
                         key.dock_opacity,
                         key.dock_rim_strength,
                         key.dock_sheen_strength,
+                        key.dock_glow_strength,
                     ),
                     key.scale,
                     key.edge,
@@ -457,6 +459,7 @@ impl App {
                         key.dock_opacity,
                         key.dock_rim_strength,
                         key.dock_sheen_strength,
+                        key.dock_glow_strength,
                     ),
                     key.scale,
                     key.edge,
@@ -484,6 +487,7 @@ impl App {
             key.dock_opacity,
             key.dock_rim_strength,
             key.dock_sheen_strength,
+            key.dock_glow_strength,
         );
         let px = |logical: f32| (logical * scale).round();
         let screen = monitor.screen;
