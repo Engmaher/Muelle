@@ -69,6 +69,12 @@ fn desktop_overlap(dock: RECT, shown: &[RECT]) -> bool {
     shown.iter().any(|&rect| rects_overlap(dock, rect))
 }
 
+/// Tests visible desktop windows as they are enumerated, without collecting a
+/// temporary vector on the main Dock's frequent smart-hiding updates.
+fn desktop_overlap_iter(dock: RECT, shown: impl IntoIterator<Item = RECT>) -> bool {
+    shown.into_iter().any(|rect| rects_overlap(dock, rect))
+}
+
 /// Whether another display's Dock (`dockAllDisplays`) stays away: by the
 /// main Dock's rules, judged on its own display (issue #235). Out while
 /// `held`: the pointer, or a menu or Start opened from it, is on it.
@@ -684,7 +690,16 @@ impl App {
                 // into the dock must not hide it.
                 let desktop = tracker::is_wallpaper(HWND(front as *mut _));
                 let app_overlap = if desktop {
-                    Some(desktop_overlap(dock, &self.shown_windows()))
+                    Some(desktop_overlap_iter(
+                        dock,
+                        self.windows
+                            .iter()
+                            .filter(|window| {
+                                !window.minimized
+                                    && !tracker::is_cloaked(HWND(window.hwnd as *mut _))
+                            })
+                            .filter_map(|window| tracker::visible_rect(window.hwnd)),
+                    ))
                 } else {
                     self.windows
                         .iter()
@@ -988,6 +1003,8 @@ mod display_tests {
         ));
         // A window that leaves it room, or none at all after Win+D.
         assert!(!desktop_overlap(dock, &[small, elsewhere]));
+        assert!(desktop_overlap_iter(dock, [elsewhere, maximized]));
+        assert!(!desktop_overlap_iter(dock, [small, elsewhere]));
         assert!(!smart_covered(Some(desktop_overlap(dock, &[])), true, true));
     }
 }
