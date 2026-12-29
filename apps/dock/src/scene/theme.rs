@@ -110,7 +110,8 @@ impl Theme {
             .map(|alpha| ((u16::from(alpha) * u16::from(rim_strength.min(100))) / 100) as u8);
         theme.sheen = ((u16::from(theme.sheen) * u16::from(sheen_strength.min(100))) / 100) as u8;
         theme.glow_strength = glow_strength.min(100);
-        theme.shadow.A = ((u16::from(theme.shadow.A) * u16::from(shadow_strength.min(100))) / 100) as u8;
+        theme.shadow.A =
+            ((u16::from(theme.shadow.A) * u16::from(shadow_strength.min(100))) / 100) as u8;
         theme.shadow_blur = shadow_blur.min(60);
         theme.shadow_offset = shadow_offset.clamp(-30, 30);
         theme
