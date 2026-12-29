@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -72,6 +73,17 @@ import { DockQuoteRows, QuotesCard } from "./QuotesCard";
 import { WeatherSettings } from "./WeatherSettings";
 import { type Texts, LANGUAGE_OPTIONS, resolveLanguage, textsFor } from "./i18n";
 
+interface ExplorerAppearanceSnapshot {
+  appLightTheme: boolean | null;
+  systemLightTheme: boolean | null;
+  transparencyPreference: boolean | null;
+  accentColor: string | null;
+  settingsScope: string;
+  customToolbarSupported: boolean;
+  customFolderBackgroundSupported: boolean;
+  perWindowCornerRadiusSupported: boolean;
+}
+
 type UpdateState =
   | { kind: "off" }
   | { kind: "checking" }
@@ -104,6 +116,8 @@ export function App() {
   const [config, setConfig] = useState<Config | null>(null);
   const [autostart, setAutostartState] = useState(false);
   const [windowsPreferences, setWindowsPreferences] = useState<WindowsPreferences | null>(null);
+  const [explorerSnapshot, setExplorerSnapshot] = useState<ExplorerAppearanceSnapshot | null>(null);
+  const [explorerSnapshotError, setExplorerSnapshotError] = useState(false);
   // Keep the animation notice from flashing while the initial system read is pending.
   const animations = windowsPreferences?.animations ?? true;
   const [section, setSection] = useState<SectionId>("dock");
@@ -297,6 +311,15 @@ export function App() {
       close.then((unlisten) => unlisten()).catch(() => { });
     };
   }, [flushSettings]);
+
+  useEffect(() => {
+    if (section !== "explorer") return;
+    let alive = true;
+    invoke<ExplorerAppearanceSnapshot>("explorer_appearance_snapshot")
+      .then((snapshot) => { if (alive) { setExplorerSnapshot(snapshot); setExplorerSnapshotError(false); } })
+      .catch((error) => { logError("Explorer appearance")(error); if (alive) setExplorerSnapshotError(true); });
+    return () => { alive = false; };
+  }, [section]);
 
   useEffect(() => {
     if (!config || !quotesTarget) return;
@@ -1402,6 +1425,41 @@ export function App() {
                 </Row>
               </Card>
             </>
+          ) : section === "explorer" ? (
+            <>
+              <Card title={t.explorerIcon}>
+                <p className="card-note row-hint">
+                  {t.explorerIcon}: Windows File Explorer keeps its original functions. Elia only reads supported Windows appearance preferences.
+                </p>
+                <p className="card-note row-hint">
+                  These preferences are system-wide and may affect other Windows apps.
+                </p>
+                {explorerSnapshotError ? <p className="card-note row-hint">Windows preference could not be read.</p> : null}
+                <Row label="Apps theme">
+                  <strong>{explorerSnapshot?.appLightTheme == null ? "—" : explorerSnapshot.appLightTheme ? t.themeLight : t.themeDark}</strong>
+                </Row>
+                <Row label="Windows theme">
+                  <strong>{explorerSnapshot?.systemLightTheme == null ? "—" : explorerSnapshot.systemLightTheme ? t.themeLight : t.themeDark}</strong>
+                </Row>
+                <Row label="Transparency effects">
+                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? t.on : t.off}</strong>
+                </Row>
+                <Row label="Windows accent color">
+                  <strong>{explorerSnapshot?.accentColor ?? "—"}</strong>
+                </Row>
+                <Row>
+                  <button type="button" className="push" onClick={() => invoke("open_explorer_appearance_settings").catch((error) => setFailed(String(error)))}>
+                    Open Windows color settings
+                  </button>
+                </Row>
+              </Card>
+              <Card title="Unavailable through safe Windows APIs">
+                <p className="card-note row-hint">The Explorer toolbar cannot be independently restyled safely.</p>
+                <p className="card-note row-hint">A separate background for each folder is not supported.</p>
+                <p className="card-note row-hint">Per-window corner radius cannot be changed independently.</p>
+                <p className="card-note row-hint">Restore defaults through Windows Settings. Elia does not modify protected system files.</p>
+              </Card>
+            </>
           ) : section === "menubar" ? (
             <>
               <Card>
@@ -1951,7 +2009,7 @@ function updateHint(t: Texts, state: UpdateState, version: string): string {
   }
 }
 
-const SECTIONS: readonly SectionId[] = ["appearance", "dock", "desktop", "windows", "menubar", "island", "search", "system"];
+const SECTIONS: readonly SectionId[] = ["appearance", "dock", "desktop", "windows", "explorer", "menubar", "island", "search", "system"];
 
 const ICON_PROBLEMS: readonly IconProblem[] = ["format", "size", "square", "dimensions", "save"];
 /** What each refusal says. */
@@ -2033,6 +2091,8 @@ function sectionTitle(t: Texts, section: SectionId): string {
       return t.desktop;
     case "windows":
       return t.windows;
+    case "explorer":
+      return t.explorerIcon;
     case "menubar":
       return t.menuBar;
     case "island":
