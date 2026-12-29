@@ -765,6 +765,8 @@ struct StageKey {
     /// backdrop brush made while Windows had transparency off stays black
     /// after it comes back, so its `glass` rebuilds the dock both ways.
     look: crate::appearance::Look,
+    /// The optional user-selected Dock glass tint; part of the scene key so changes rebuild it.
+    dock_tint: Option<[u8; 3]>,
     /// The Santa hat and the snow (`Config::holiday_theme`).
     holiday_theme: bool,
     bin_full: bool,
