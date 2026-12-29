@@ -100,6 +100,8 @@ pub struct SceneInput<'a> {
     pub shimmer_enabled: bool,
     /// Whether it wears the Santa hat and the snow.
     pub holiday_theme: bool,
+    /// User-selected corner roundness percentage; 72 preserves the original radius.
+    pub corner_radius: u8,
     /// Shown above an icon dragged out of the dock.
     pub remove_label: Option<&'a LabelBrush>,
 }
