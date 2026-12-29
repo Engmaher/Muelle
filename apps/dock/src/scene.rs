@@ -271,7 +271,7 @@ impl Scene {
             holiday_theme,
             ..
         } = *input;
-        let radius = layout.height * 0.36;
+        let radius = layout.height * (f32::from(input.corner_radius) / 200.0);
 
         let root = c.CreateContainerVisual()?;
         root.SetRelativeSizeAdjustment(v2(1.0, 1.0))?;
@@ -282,8 +282,8 @@ impl Scene {
         mask.SetSource(&gfx.rounded_mask(radius)?)?;
         mask.SetInsets(radius.ceil() + 1.0)?;
         shadow.SetMask(&mask)?;
-        shadow.SetBlurRadius(22.0 * scale)?;
-        shadow.SetOffset(v3(0.0, 8.0 * scale))?;
+        shadow.SetBlurRadius(f32::from(theme.shadow_blur) * scale)?;
+        shadow.SetOffset(v3(0.0, f32::from(theme.shadow_offset) * scale))?;
         shadow.SetColor(theme.shadow)?;
         let shadow_host = c.CreateSpriteVisual()?;
         shadow_host.SetShadow(&shadow)?;
