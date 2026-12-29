@@ -258,8 +258,7 @@ impl App {
             return self.refresh_dock();
         }
         let appearance_changed = config.appearance != self.config.appearance
-            || config.menu_bar_appearance != self.config.menu_bar_appearance
-            || config.dock_tint != self.config.dock_tint;
+            || config.menu_bar_appearance != self.config.menu_bar_appearance;
         self.stop_mascot();
         if config.language != self.config.language {
             strings::set_language(config.language);
