@@ -1438,7 +1438,7 @@ export function App() {
                   <strong>{explorerSnapshot?.systemLightTheme == null ? "—" : explorerSnapshot.systemLightTheme ? t.themeLight : t.themeDark}</strong>
                 </Row>
                 <Row label={t.explorerTransparency}>
-                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? t.on : t.off}</strong>
+                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? t.explorerOn : t.explorerOff}</strong>
                 </Row>
                 <Row label={t.explorerAccentColor}>
                   <strong>{explorerSnapshot?.accentColor ?? "—"}</strong>
