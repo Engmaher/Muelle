@@ -538,6 +538,7 @@ fn native_attention_badges_reuse_visuals_follow_drag_and_hide_without_rebuilding
                     frame: DockFrame::new(DockEdge::Bottom, (0.0, 0.0), layout.height),
                     shimmer_enabled: true,
                     holiday_theme: true,
+                    corner_radius: 72,
                     remove_label: None,
                 },
             )?;
