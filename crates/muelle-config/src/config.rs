@@ -352,6 +352,8 @@ pub struct Config {
     pub appearance: Appearance,
     /// Optional custom RGB tint for the Dock glass, as `#rrggbb`; empty follows the selected theme.
     pub dock_tint: String,
+    /// Dock glass opacity as a percentage; 100 preserves the selected material.
+    pub dock_opacity: u8,
     /// A theme of its own for the menu bar and its menus and panels (issue
     /// #54). `None`, the default, gives it the dock's `appearance`.
     pub menu_bar_appearance: Option<Appearance>,
@@ -505,6 +507,7 @@ impl Config {
         let order = self.tray_order();
         self.menu_bar_tray_order = order.iter().map(u64::to_string).collect();
         self.icon_size = self.icon_size.clamp(ICON_SIZE_RANGE.0, ICON_SIZE_RANGE.1);
+        self.dock_opacity = self.dock_opacity.min(100);
         self.icon_tile_scale = self
             .icon_tile_scale
             .clamp(ICON_TILE_SCALE_RANGE.0, ICON_TILE_SCALE_RANGE.1);
@@ -815,6 +818,7 @@ impl Default for Config {
             language: Language::Auto,
             appearance: Appearance::Auto,
             dock_tint: String::new(),
+            dock_opacity: 100,
             menu_bar_appearance: None,
             shortcuts_folder: None,
             pinned_folders: Vec::new(),
