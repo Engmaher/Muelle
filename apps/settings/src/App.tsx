@@ -707,6 +707,28 @@ export function App() {
                     </button>
                   </div>
                 </Row>
+                <Row label="Dock outer glow" hint="Add a soft coloured glow around the Dock. It follows the selected Dock glass colour; set to 0% to turn it off.">
+                  <div className="slider-with-reset">
+                    <input
+                      type="range"
+                      aria-label="Dock outer glow"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={config.dockGlowStrength ?? 0}
+                      onChange={(event) => update({ dockGlowStrength: Number(event.target.value) })}
+                    />
+                    <output>{config.dockGlowStrength ?? 0}%</output>
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={(config.dockGlowStrength ?? 0) === 0}
+                      onClick={() => update({ dockGlowStrength: 0 })}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </Row>
                 <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
                   <Toggle
                     label={t.menuBarThemeSame}
