@@ -623,6 +623,24 @@ export function App() {
                   onChange={(appearance) => update({ appearance })}
                 />
                 <p className="card-note row-hint">{ownMenuBarTheme ? t.themeDockHint : t.themeHint}</p>
+                <Row label="Dock glass color" hint="Choose a custom tint for the Dock, or reset to the selected theme.">
+                  <div className="slider-with-reset">
+                    <input
+                      type="color"
+                      aria-label="Dock glass color"
+                      value={config.dockTint || "#159fbd"}
+                      onChange={(event) => update({ dockTint: event.target.value })}
+                    />
+                    <button
+                      type="button"
+                      className="push"
+                      disabled={!config.dockTint}
+                      onClick={() => update({ dockTint: "" })}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </Row>
                 <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
                   <Toggle
                     label={t.menuBarThemeSame}
