@@ -89,6 +89,7 @@ pub(super) fn lens_bevel_stops(light: bool) -> &'static [(f32, Color)] {
 
 impl Theme {
     /// The Dock alone may tint its glass; menus and the menu bar keep the selected material palette.
+    #[allow(clippy::too_many_arguments)] // Keep the dock's visual controls explicit at the call sites.
     pub fn for_dock(
         look: Look,
         custom_tint: Option<[u8; 3]>,
