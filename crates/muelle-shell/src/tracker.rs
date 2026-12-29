@@ -170,11 +170,15 @@ impl WindowTracker {
             })
             .collect();
 
+        // Build one live-window index for both hidden-window detection and
+        // stale-handle cleanup. The previous repeated Vec scans were quadratic
+        // in the number of tracked windows on every shell synchronization.
+        let visible: HashSet<isize> = windows.iter().map(|window| window.hwnd).collect();
         self.hidden = self
             .app_ids
             .iter()
             .filter(|(hwnd, id)| {
-                windows.iter().all(|window| window.hwnd != **hwnd)
+                !visible.contains(*hwnd)
                     && hidden::keeps_app_open(id)
                     && hidden::is_hidden(HWND(**hwnd as *mut _))
             })
@@ -182,9 +186,8 @@ impl WindowTracker {
             .collect();
         // Remove closed windows because Windows reuses their handles.
         let hidden = &self.hidden;
-        self.app_ids.retain(|hwnd, _| {
-            hidden.contains(hwnd) || windows.iter().any(|window| window.hwnd == *hwnd)
-        });
+        self.app_ids
+            .retain(|hwnd, _| hidden.contains(hwnd) || visible.contains(hwnd));
         self.ignored_helpers.retain(|hwnd| {
             candidates
                 .iter()
