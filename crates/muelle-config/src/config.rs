@@ -569,7 +569,8 @@ impl Config {
                 theme.dock_tint.clear();
             }
         }
-        self.saved_dock_themes.retain(|theme| !theme.name.is_empty());
+        self.saved_dock_themes
+            .retain(|theme| !theme.name.is_empty());
         self.icon_tile_scale = self
             .icon_tile_scale
             .clamp(ICON_TILE_SCALE_RANGE.0, ICON_TILE_SCALE_RANGE.1);
