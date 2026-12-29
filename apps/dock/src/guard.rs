@@ -769,3 +769,17 @@ mod tests {
         Ok(())
     }
 }
+
+
+    #[test]
+    fn a_missing_window_breaks_the_consecutive_hang_streak() {
+        let mut health = Health::default();
+        for _ in 0..MISSES_BEFORE_REPLACE - 1 {
+            assert_ne!(health.observe(Probe::Hung), Verdict::Replace);
+        }
+        assert_eq!(health.observe(Probe::NoWindow), Verdict::Fine);
+        for _ in 0..MISSES_BEFORE_REPLACE - 1 {
+            assert_ne!(health.observe(Probe::Hung), Verdict::Replace);
+        }
+        assert_eq!(health.observe(Probe::Hung), Verdict::Replace);
+    }
