@@ -213,129 +213,129 @@ impl Monitor {
             let spawned = thread::Builder::new()
                 .name("muelle-clients".into())
                 .spawn(move || {
-                    let fresh = active_clients();
-                    let changed = {
-                        let mut stored = clients
-                            .lock()
-                            .unwrap_or_else(std::sync::PoisonError::into_inner);
-                        let changed = stored.0 != fresh;
-                        *stored = (fresh, Some(Instant::now()));
-                        changed
-                    };
-                    scanning.store(false, Ordering::Release);
-                    if changed && alive.load(Ordering::Acquire) {
-                        // SAFETY: The window is the live Dock's; posting is asynchronous.
-                        unsafe {
-                            let _ = PostMessageW(
-                                Some(HWND(hwnd as *mut _)),
-                                message,
-                                WPARAM(0),
-                                LPARAM(0),
-                            );
+                        let fresh = active_clients();
+                        let changed = {
+                            let mut stored = clients
+                                .lock()
+                                .unwrap_or_else(std::sync::PoisonError::into_inner);
+                            let changed = stored.0 != fresh;
+                            *stored = (fresh, Some(Instant::now()));
+                            changed
+                        };
+                        scanning.store(false, Ordering::Release);
+                        if changed && alive.load(Ordering::Acquire) {
+                            // SAFETY: The window is the live Dock's; posting is asynchronous.
+                            unsafe {
+                                let _ = PostMessageW(
+                                    Some(HWND(hwnd as *mut _)),
+                                    message,
+                                    WPARAM(0),
+                                    LPARAM(0),
+                                );
+                            }
                         }
-                    }
-                });
-            if spawned.is_err() {
-                self.scanning.store(false, Ordering::Release);
+                    });
+                if spawned.is_err() {
+                    self.scanning.store(false, Ordering::Release);
+                }
             }
+            active
         }
-        active
-    }
 
-    pub fn mark_inactive(&self) {
-        self.last_active.set(ActiveClients::default());
-    }
+        pub fn mark_inactive(&self) {
+            self.last_active.set(ActiveClients::default());
+        }
 
-    pub(super) fn record_active(&self, active: ActiveClients) {
-        let last = self.last_active.replace(active);
-        if !active.claude_desktop || !last.claude_desktop {
-            let mut stored = self
-                .current
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let claude = &mut stored.providers[Provider::Claude as usize];
-            if claude.local_account.is_some() {
-                *claude = ProviderUsage::default();
-            }
-        }
-        if active.providers.has(Provider::Gemini)
-            && (!last.providers.has(Provider::Gemini) || active.antigravity != last.antigravity)
-        {
-            // A stale quota from Gemini CLI cannot stand in for Antigravity
-            // (or vice versa) while the newly active client is unavailable.
-            self.current
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .providers[Provider::Gemini as usize] = ProviderUsage::default();
-        }
-    }
-
-    fn record_start(&self, plan: RefreshPlan, now: Instant) {
-        if plan.providers.count() > usize::from(plan.antigravity) {
-            self.last_started.set(Some(now));
-        }
-        if plan.antigravity {
-            self.last_antigravity_started.set(Some(now));
-        }
-    }
-
-    pub fn refresh(&self, force: bool) {
-        if self.running.swap(true, Ordering::AcqRel) {
-            return;
-        }
-        let active = self.active();
-        if !active.providers.any() {
-            self.running.store(false, Ordering::Release);
-            self.mark_inactive();
-            return;
-        }
-        let plan = plan_refresh(
-            active,
-            self.last_active.get(),
-            self.last_started.get().map(|then| then.elapsed()),
-            self.last_antigravity_started
-                .get()
-                .map(|then| then.elapsed()),
-            force,
-        );
-        if !plan.providers.any() {
-            if active != self.last_active.get() {
-                self.record_active(active);
-            }
-            self.running.store(false, Ordering::Release);
-            return;
-        }
-        self.record_start(plan, Instant::now());
-        self.record_active(active);
-        let current = Arc::clone(&self.current);
-        let running = Arc::clone(&self.running);
-        let alive = Arc::clone(&self.alive);
-        let hwnd = self.hwnd;
-        let message = self.changed_message;
-        let worker = thread::Builder::new()
-            .name("muelle-usage-refresh".into())
-            .spawn(move || {
-            let fetched = fetch_in_child(plan).unwrap_or_else(|error| {
-                muelle_shell::log::line(&format!("uso de IA: error del proceso auxiliar: {error}"));
-                plan.unavailable()
-            });
-            {
-                let mut stored = current
+        pub(super) fn record_active(&self, active: ActiveClients) {
+            let last = self.last_active.replace(active);
+            if !active.claude_desktop || !last.claude_desktop {
+                let mut stored = self
+                    .current
                     .lock()
                     .unwrap_or_else(std::sync::PoisonError::into_inner);
-                plan.merge(&mut stored, fetched);
-                stored.expire_resets();
-                if let Some(path) = cache_path() {
-                    save_cache(&path, &stored);
+                let claude = &mut stored.providers[Provider::Claude as usize];
+                if claude.local_account.is_some() {
+                    *claude = ProviderUsage::default();
                 }
             }
-            running.store(false, Ordering::Release);
-            if alive.load(Ordering::Acquire) {
-                // SAFETY: The window is the live Dock's; posting is asynchronous.
-                unsafe {
-                    let _ = PostMessageW(Some(HWND(hwnd as *mut _)), message, WPARAM(0), LPARAM(0));
-                }
+            if active.providers.has(Provider::Gemini)
+                && (!last.providers.has(Provider::Gemini) || active.antigravity != last.antigravity)
+            {
+                // A stale quota from Gemini CLI cannot stand in for Antigravity
+                // (or vice versa) while the newly active client is unavailable.
+                self.current
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .providers[Provider::Gemini as usize] = ProviderUsage::default();
             }
+        }
+
+        fn record_start(&self, plan: RefreshPlan, now: Instant) {
+            if plan.providers.count() > usize::from(plan.antigravity) {
+                self.last_started.set(Some(now));
+            }
+            if plan.antigravity {
+                self.last_antigravity_started.set(Some(now));
+            }
+        }
+
+        pub fn refresh(&self, force: bool) {
+            if self.running.swap(true, Ordering::AcqRel) {
+                return;
+            }
+            let active = self.active();
+            if !active.providers.any() {
+                self.running.store(false, Ordering::Release);
+                self.mark_inactive();
+                return;
+            }
+            let plan = plan_refresh(
+                active,
+                self.last_active.get(),
+                self.last_started.get().map(|then| then.elapsed()),
+                self.last_antigravity_started
+                    .get()
+                    .map(|then| then.elapsed()),
+                force,
+            );
+            if !plan.providers.any() {
+                if active != self.last_active.get() {
+                    self.record_active(active);
+                }
+                self.running.store(false, Ordering::Release);
+                return;
+            }
+            self.record_start(plan, Instant::now());
+            self.record_active(active);
+            let current = Arc::clone(&self.current);
+            let running = Arc::clone(&self.running);
+            let alive = Arc::clone(&self.alive);
+            let hwnd = self.hwnd;
+            let message = self.changed_message;
+            let worker = thread::Builder::new()
+                .name("muelle-usage-refresh".into())
+                .spawn(move || {
+                let fetched = fetch_in_child(plan).unwrap_or_else(|error| {
+                    muelle_shell::log::line(&format!("uso de IA: error del proceso auxiliar: {error}"));
+                    plan.unavailable()
+                });
+                {
+                    let mut stored = current
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    plan.merge(&mut stored, fetched);
+                    stored.expire_resets();
+                    if let Some(path) = cache_path() {
+                        save_cache(&path, &stored);
+                    }
+                }
+                running.store(false, Ordering::Release);
+                if alive.load(Ordering::Acquire) {
+                    // SAFETY: The window is the live Dock's; posting is asynchronous.
+                    unsafe {
+                        let _ = PostMessageW(Some(HWND(hwnd as *mut _)), message, WPARAM(0), LPARAM(0));
+                    }
+                }
         });
         if let Err(error) = worker {
             self.running.store(false, Ordering::Release);
