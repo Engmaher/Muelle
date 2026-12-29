@@ -340,6 +340,8 @@ export interface Config {
   autoUpdate: boolean;
   language: Language;
   appearance: Appearance;
+  /** Optional custom Dock glass tint (`#rrggbb`); empty or missing follows the theme. */
+  dockTint?: string;
   /** The menu bar's own theme; null (or missing) gives it the dock's. */
   menuBarAppearance: Appearance | null;
   /** A folder to add to the dock, which keeps it with its other folders; reads back as null. */
