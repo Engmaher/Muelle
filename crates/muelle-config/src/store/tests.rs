@@ -247,6 +247,36 @@ fn load_fills_missing_fields_and_preserves_legacy_visibility() {
 }
 
 #[test]
+fn version_one_config_enables_new_lock_and_sign_out_actions_once() -> Result<(), ConfigError> {
+    let path = scratch("menu-bar-actions-upgrade");
+    fs::write(
+        &path,
+        r#"{"version":1,"menuBarCircleExtraActions":false}"#,
+    )
+    .map_err(|source| ConfigError::Io {
+        path: path.clone(),
+        source,
+    })?;
+    let upgraded = load(&path)?.ok_or_else(|| ConfigError::Io {
+        path: path.clone(),
+        source: io::Error::new(io::ErrorKind::NotFound, "missing upgraded config"),
+    })?;
+    assert_eq!(upgraded.version, crate::CURRENT_VERSION);
+    assert!(upgraded.menu_bar_circle_extra_actions);
+
+    // Once saved in the new schema, an explicit opt-out remains respected.
+    let mut opted_out = upgraded;
+    opted_out.menu_bar_circle_extra_actions = false;
+    save(&path, &opted_out)?;
+    let loaded = load(&path)?.ok_or_else(|| ConfigError::Io {
+        path: path.clone(),
+        source: io::Error::new(io::ErrorKind::NotFound, "missing saved config"),
+    })?;
+    assert!(!loaded.menu_bar_circle_extra_actions);
+    Ok(())
+}
+
+#[test]
 fn load_should_give_older_files_the_new_behavior_defaults() {
     let path = scratch("before-behavior");
     save(&path, &Config::default()).ok();
