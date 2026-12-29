@@ -23,6 +23,16 @@ pub(super) struct ActiveClients {
     pub(super) claude_desktop: bool,
 }
 
+/// Compares a Windows process name to an ASCII executable name without
+/// allocating or converting every process entry to a String.
+fn process_name_is(actual: &[u16], expected: &str) -> bool {
+    actual.len() == expected.len()
+        && actual.iter().zip(expected.bytes()).all(|(&unit, byte)| {
+            unit == u16::from(byte.to_ascii_lowercase())
+                || unit == u16::from(byte.to_ascii_uppercase())
+        })
+}
+
 /// Only show a provider while its local client is running. A stored login by
 /// itself does not imply the client is in use. Walks every process: call it
 /// off the UI thread (see `Monitor::active`).
@@ -47,29 +57,32 @@ pub(super) fn active_clients() -> ActiveClients {
                 .iter()
                 .position(|&unit| unit == 0)
                 .unwrap_or(entry.szExeFile.len());
-            let name = String::from_utf16_lossy(&entry.szExeFile[..name_len]);
-            match name.to_ascii_lowercase().as_str() {
-                "claude.exe" => {
-                    if !claude_desktop
-                        && let Some(desktop) =
-                            claude_process_in_use(entry.th32ProcessID, &mut claude_windows)
-                    {
-                        active.0[Provider::Claude as usize] = true;
-                        claude_desktop = desktop;
-                    }
+            let name = &entry.szExeFile[..name_len];
+            if process_name_is(name, "claude.exe") {
+                if !claude_desktop
+                    && let Some(desktop) =
+                        claude_process_in_use(entry.th32ProcessID, &mut claude_windows)
+                {
+                    active.0[Provider::Claude as usize] = true;
+                    claude_desktop = desktop;
                 }
-                "codex.exe" => active.0[Provider::Codex as usize] = true,
-                "opencode.exe" | "opencode-desktop.exe" | "opencode-cli.exe" => {
-                    active.0[Provider::OpenCode as usize] = true;
-                    active.0[Provider::Zai as usize] = true;
-                }
-                "zai.exe" => active.0[Provider::Zai as usize] = true,
-                "gemini.exe" => active.0[Provider::Gemini as usize] = true,
-                "antigravity.exe" | "agy.exe" => {
-                    active.0[Provider::Gemini as usize] = true;
-                    antigravity = true;
-                }
-                _ => {}
+            } else if process_name_is(name, "codex.exe") {
+                active.0[Provider::Codex as usize] = true;
+            } else if process_name_is(name, "opencode.exe")
+                || process_name_is(name, "opencode-desktop.exe")
+                || process_name_is(name, "opencode-cli.exe")
+            {
+                active.0[Provider::OpenCode as usize] = true;
+                active.0[Provider::Zai as usize] = true;
+            } else if process_name_is(name, "zai.exe") {
+                active.0[Provider::Zai as usize] = true;
+            } else if process_name_is(name, "gemini.exe") {
+                active.0[Provider::Gemini as usize] = true;
+            } else if process_name_is(name, "antigravity.exe")
+                || process_name_is(name, "agy.exe")
+            {
+                active.0[Provider::Gemini as usize] = true;
+                antigravity = true;
             }
             // SAFETY: The snapshot and entry remain valid for this iteration.
             if unsafe { Process32NextW(snapshot, &mut entry) }.is_err() {
