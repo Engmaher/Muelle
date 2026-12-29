@@ -641,7 +641,7 @@ export function App() {
                     </button>
                   </div>
                 </Row>
-                <Row label="Dock transparency" hint="Adjust how transparent the Dock glass appears. 100% keeps the current material; 0% makes it fully transparent.">
+                <Row label="Dock transparency" hint="Adjust the Dock glass tint strength. At 0% the tint is removed; the Windows blur backdrop remains visible when enabled.">
                   <div className="slider-with-reset">
                     <input
                       type="range"
