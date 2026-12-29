@@ -767,6 +767,8 @@ struct StageKey {
     look: crate::appearance::Look,
     /// The optional user-selected Dock glass tint; part of the scene key so changes rebuild it.
     dock_tint: Option<[u8; 3]>,
+    /// User-selected opacity for the Dock glass material.
+    dock_opacity: u8,
     /// The Santa hat and the snow (`Config::holiday_theme`).
     holiday_theme: bool,
     bin_full: bool,
@@ -1147,6 +1149,8 @@ mod stage_key_tests {
             top_inset: 0,
             scale: 1.0,
             look: crate::appearance::resolve(muelle_config::Appearance::Dark, false, false),
+            dock_tint: None,
+            dock_opacity: 100,
             holiday_theme: true,
             bin_full: false,
             auto_hide: false,
