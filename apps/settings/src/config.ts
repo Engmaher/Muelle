@@ -348,6 +348,8 @@ export interface Config {
   dockRimStrength?: number;
   /** Dock glass sheen highlight strength, from 0 to 100 percent. */
   dockSheenStrength?: number;
+  /** Coloured outer glow strength, from 0 to 100 percent; 0 disables it. */
+  dockGlowStrength?: number;
   /** The menu bar's own theme; null (or missing) gives it the dock's. */
   menuBarAppearance: Appearance | null;
   /** A folder to add to the dock, which keeps it with its other folders; reads back as null. */
