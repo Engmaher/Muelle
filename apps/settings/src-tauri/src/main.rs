@@ -113,8 +113,7 @@ fn explorer_appearance_snapshot() -> muelle_shell::explorer_appearance::Snapshot
 /// responsible for applying these system-wide preferences.
 #[tauri::command]
 fn open_explorer_appearance_settings() -> Result<(), String> {
-    launcher::open("ms-settings:personalization-colors")
-        .map_err(|error| error.to_string())
+    launcher::open("ms-settings:personalization-colors").map_err(|error| error.to_string())
 }
 
 #[tauri::command]
