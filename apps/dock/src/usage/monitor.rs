@@ -321,23 +321,24 @@ impl Monitor {
                     ));
                     plan.unavailable()
                 });
-            {
-                let mut stored = current
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                plan.merge(&mut stored, fetched);
-                stored.expire_resets();
-                if let Some(path) = cache_path() {
-                    save_cache(&path, &stored);
+                {
+                    let mut stored = current
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner);
+                    plan.merge(&mut stored, fetched);
+                    stored.expire_resets();
+                    if let Some(path) = cache_path() {
+                        save_cache(&path, &stored);
+                    }
                 }
-            }
-            running.store(false, Ordering::Release);
-            if alive.load(Ordering::Acquire) {
-                // SAFETY: The window is the live Dock's; posting is asynchronous.
-                unsafe {
-                    let _ = PostMessageW(Some(HWND(hwnd as *mut _)), message, WPARAM(0), LPARAM(0));
+                running.store(false, Ordering::Release);
+                if alive.load(Ordering::Acquire) {
+                    // SAFETY: The window is the live Dock's; posting is asynchronous.
+                    unsafe {
+                        let _ =
+                            PostMessageW(Some(HWND(hwnd as *mut _)), message, WPARAM(0), LPARAM(0));
+                    }
                 }
-            }
             });
         if let Err(error) = worker {
             self.running.store(false, Ordering::Release);
