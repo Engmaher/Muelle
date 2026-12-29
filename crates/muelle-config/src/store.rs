@@ -63,12 +63,22 @@ pub fn load(path: &Path) -> Result<Option<Config>, ConfigError> {
     // Notepad on older Windows 10 and PowerShell 5.1's UTF8 encoding start the
     // file with a byte order mark, which is not JSON.
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
-    serde_json::from_str(text)
-        .map(|config: Config| Some(config.sanitized()))
-        .map_err(|source| ConfigError::Parse {
-            path: path.to_owned(),
-            source,
-        })
+    let stored_version = serde_json::from_str::<serde_json::Value>(text)
+        .ok()
+        .and_then(|value| value.get("version").and_then(serde_json::Value::as_u64))
+        .unwrap_or(1) as u32;
+    let mut config: Config = serde_json::from_str(text).map_err(|source| ConfigError::Parse {
+        path: path.to_owned(),
+        source,
+    })?;
+    // Lock Screen and Sign Out were introduced as optional circle-menu extras.
+    // In version 1, false was only the old default; enable them once on upgrade.
+    // From version 2 onward, an explicit false is the user's saved choice.
+    if stored_version < 2 {
+        config.menu_bar_circle_extra_actions = true;
+    }
+    config.version = crate::CURRENT_VERSION;
+    Ok(Some(config.sanitized()))
 }
 
 /// Replaces the configuration under the same lock used by incremental edits.
