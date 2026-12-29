@@ -1428,36 +1428,41 @@ export function App() {
           ) : section === "explorer" ? (
             <>
               <Card title={t.explorerIcon}>
-                <p className="card-note row-hint">
-                  {t.explorerIcon}: Windows File Explorer keeps its original functions. Elia only reads supported Windows appearance preferences.
-                </p>
-                <p className="card-note row-hint">
-                  These preferences are system-wide and may affect other Windows apps.
-                </p>
-                {explorerSnapshotError ? <p className="card-note row-hint">Windows preference could not be read.</p> : null}
-                <Row label="Apps theme">
+                <p className="card-note row-hint">{t.explorerIntro}</p>
+                <p className="card-note row-hint">{t.explorerSystemWide}</p>
+                {explorerSnapshotError ? <p className="card-note row-hint">{t.explorerReadError}</p> : null}
+                <Row label={t.explorerAppsTheme}>
                   <strong>{explorerSnapshot?.appLightTheme == null ? "—" : explorerSnapshot.appLightTheme ? t.themeLight : t.themeDark}</strong>
                 </Row>
-                <Row label="Windows theme">
+                <Row label={t.explorerWindowsTheme}>
                   <strong>{explorerSnapshot?.systemLightTheme == null ? "—" : explorerSnapshot.systemLightTheme ? t.themeLight : t.themeDark}</strong>
                 </Row>
-                <Row label="Transparency effects">
-                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? "On" : "Off"}</strong>
+                <Row label={t.explorerTransparency}>
+                  <strong>{explorerSnapshot?.transparencyPreference == null ? "—" : explorerSnapshot.transparencyPreference ? t.on : t.off}</strong>
                 </Row>
-                <Row label="Windows accent color">
+                <Row label={t.explorerAccentColor}>
                   <strong>{explorerSnapshot?.accentColor ?? "—"}</strong>
                 </Row>
-                <Row label={t.explorerIcon}>
-                  <button type="button" className="push" onClick={() => invoke("open_explorer_appearance_settings").catch((error) => setFailed(String(error)))}>
-                    Open Windows color settings
-                  </button>
-                </Row>
               </Card>
-              <Card title="Unavailable through safe Windows APIs">
-                <p className="card-note row-hint">The Explorer toolbar cannot be independently restyled safely.</p>
-                <p className="card-note row-hint">A separate background for each folder is not supported.</p>
-                <p className="card-note row-hint">Per-window corner radius cannot be changed independently.</p>
-                <p className="card-note row-hint">Restore defaults through Windows Settings. Elia does not modify protected system files.</p>
+              <Card title={t.explorerControlsTitle}>
+                {([
+                  ["colors", t.explorerColors],
+                  ["background", t.explorerBackground],
+                  ["themes", t.explorerThemes],
+                  ["effects", t.explorerEffects],
+                ] as const).map(([page, label]) => (
+                  <Row key={page} label={label}>
+                    <button type="button" className="push" onClick={() => invoke("open_explorer_personalization", { page }).catch((error) => setFailed(String(error)))}>
+                      {t.explorerOpenSettings}
+                    </button>
+                  </Row>
+                ))}
+              </Card>
+              <Card title={t.explorerLimitsTitle}>
+                <p className="card-note row-hint">{t.explorerToolbarLimit}</p>
+                <p className="card-note row-hint">{t.explorerFolderBackgroundLimit}</p>
+                <p className="card-note row-hint">{t.explorerCornersLimit}</p>
+                <p className="card-note row-hint">{t.explorerSafeNote}</p>
               </Card>
             </>
           ) : section === "menubar" ? (
