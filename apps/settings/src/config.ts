@@ -174,6 +174,22 @@ export interface DesktopDatePreview { words: { day: string; date: string; time: 
 /** Data URIs. */
 export interface DateFonts { display: string; text: string; own: string | null }
 
+/** A user-saved Dock and menu bar appearance preset. */
+export interface SavedDockTheme {
+  name: string;
+  appearance: Appearance;
+  dockTint: string;
+  dockOpacity: number;
+  dockRimStrength: number;
+  dockSheenStrength: number;
+  dockGlowStrength: number;
+  dockCornerRadius: number;
+  dockShadowStrength: number;
+  dockShadowBlur: number;
+  dockShadowOffset: number;
+  menuBarAppearance: Appearance | null;
+}
+
 /** Mirrors `muelle_config::Config`. */
 export interface Config {
   version: number;
@@ -358,6 +374,8 @@ export interface Config {
   dockShadowBlur?: number;
   /** Vertical Dock shadow offset in logical pixels. */
   dockShadowOffset?: number;
+  /** User-saved appearance presets. */
+  savedDockThemes?: SavedDockTheme[];
   /** The menu bar's own theme; null (or missing) gives it the dock's. */
   menuBarAppearance: Appearance | null;
   /** A folder to add to the dock, which keeps it with its other folders; reads back as null. */

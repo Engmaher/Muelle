@@ -40,6 +40,24 @@ pub enum Language {
     Auto,
 }
 
+/// A named appearance preset containing the Dock glass and menu bar look.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedDockTheme {
+    pub name: String,
+    pub appearance: Appearance,
+    pub dock_tint: String,
+    pub dock_opacity: u8,
+    pub dock_rim_strength: u8,
+    pub dock_sheen_strength: u8,
+    pub dock_glow_strength: u8,
+    pub dock_corner_radius: u8,
+    pub dock_shadow_strength: u8,
+    pub dock_shadow_blur: u8,
+    pub dock_shadow_offset: i8,
+    pub menu_bar_appearance: Option<Appearance>,
+}
+
 /// User settings. Missing fields use their default values, so adding fields
 /// does not break existing configuration files.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -368,6 +386,9 @@ pub struct Config {
     pub dock_shadow_blur: u8,
     /// Vertical offset of the Dock's drop shadow, in logical pixels.
     pub dock_shadow_offset: i8,
+    /// User-saved appearance presets, independent of the active appearance.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub saved_dock_themes: Vec<SavedDockTheme>,
     /// A theme of its own for the menu bar and its menus and panels (issue
     /// #54). `None`, the default, gives it the dock's `appearance`.
     pub menu_bar_appearance: Option<Appearance>,
@@ -529,6 +550,26 @@ impl Config {
         self.dock_shadow_strength = self.dock_shadow_strength.min(100);
         self.dock_shadow_blur = self.dock_shadow_blur.min(60);
         self.dock_shadow_offset = self.dock_shadow_offset.clamp(-30, 30);
+        self.saved_dock_themes.truncate(20);
+        for theme in &mut self.saved_dock_themes {
+            theme.name = theme.name.trim().chars().take(40).collect();
+            theme.dock_opacity = theme.dock_opacity.min(100);
+            theme.dock_rim_strength = theme.dock_rim_strength.min(100);
+            theme.dock_sheen_strength = theme.dock_sheen_strength.min(100);
+            theme.dock_glow_strength = theme.dock_glow_strength.min(100);
+            theme.dock_corner_radius = theme.dock_corner_radius.min(100);
+            theme.dock_shadow_strength = theme.dock_shadow_strength.min(100);
+            theme.dock_shadow_blur = theme.dock_shadow_blur.min(60);
+            theme.dock_shadow_offset = theme.dock_shadow_offset.clamp(-30, 30);
+            if !theme.dock_tint.is_empty()
+                && (theme.dock_tint.len() != 7
+                    || !theme.dock_tint.starts_with('#')
+                    || !theme.dock_tint[1..].chars().all(|c| c.is_ascii_hexdigit()))
+            {
+                theme.dock_tint.clear();
+            }
+        }
+        self.saved_dock_themes.retain(|theme| !theme.name.is_empty());
         self.icon_tile_scale = self
             .icon_tile_scale
             .clamp(ICON_TILE_SCALE_RANGE.0, ICON_TILE_SCALE_RANGE.1);
@@ -847,6 +888,7 @@ impl Default for Config {
             dock_shadow_strength: 100,
             dock_shadow_blur: 22,
             dock_shadow_offset: 8,
+            saved_dock_themes: Vec::new(),
             menu_bar_appearance: None,
             shortcuts_folder: None,
             pinned_folders: Vec::new(),

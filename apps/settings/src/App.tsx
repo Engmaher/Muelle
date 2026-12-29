@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type Appearance,
   type Config,
+  type SavedDockTheme,
   type DockPosition,
   type DockDensity,
   type DockApps,
@@ -329,6 +330,33 @@ export function App() {
     }
   }, [flushSettings]);
 
+  const saveDockTheme = () => {
+    if (!config) return;
+    const name = window.prompt(t.dockThemeName)?.trim().slice(0, 40);
+    if (!name) return;
+    const theme: SavedDockTheme = {
+      name, appearance: config.appearance ?? "auto", dockTint: config.dockTint ?? "",
+      dockOpacity: config.dockOpacity ?? 100, dockRimStrength: config.dockRimStrength ?? 100,
+      dockSheenStrength: config.dockSheenStrength ?? 100, dockGlowStrength: config.dockGlowStrength ?? 0,
+      dockCornerRadius: config.dockCornerRadius ?? 72, dockShadowStrength: config.dockShadowStrength ?? 100,
+      dockShadowBlur: config.dockShadowBlur ?? 22, dockShadowOffset: config.dockShadowOffset ?? 8,
+      menuBarAppearance: config.menuBarAppearance ?? null,
+    };
+    const old = config.savedDockThemes ?? [];
+    const next = old.filter((item) => item.name.toLocaleLowerCase() !== name.toLocaleLowerCase());
+    update({ savedDockThemes: [...next, theme].slice(-20) });
+  };
+  const applyDockTheme = (theme: SavedDockTheme) => update({
+    appearance: theme.appearance, dockTint: theme.dockTint, dockOpacity: theme.dockOpacity,
+    dockRimStrength: theme.dockRimStrength, dockSheenStrength: theme.dockSheenStrength,
+    dockGlowStrength: theme.dockGlowStrength, dockCornerRadius: theme.dockCornerRadius,
+    dockShadowStrength: theme.dockShadowStrength, dockShadowBlur: theme.dockShadowBlur,
+    dockShadowOffset: theme.dockShadowOffset, menuBarAppearance: theme.menuBarAppearance,
+  });
+  const deleteDockTheme = (name: string) => update({
+    savedDockThemes: (config?.savedDockThemes ?? []).filter((theme) => theme.name !== name),
+  });
+
   const showMascotMaker = makingMascot && (Boolean(config?.mascot) || mascotLink !== null);
 
   /** The user's own mascot opens where it is made, also before there is one. */
@@ -623,11 +651,11 @@ export function App() {
                   onChange={(appearance) => update({ appearance })}
                 />
                 <p className="card-note row-hint">{ownMenuBarTheme ? t.themeDockHint : t.themeHint}</p>
-                <Row label="Dock glass color" hint="Choose a custom tint for the Dock, or reset to the selected theme.">
+                <Row label={t.dockGlassColor} hint={t.dockGlassColorHint}>
                   <div className="slider-with-reset">
                     <input
                       type="color"
-                      aria-label="Dock glass color"
+                      aria-label={t.dockGlassColor}
                       value={config.dockTint || "#159fbd"}
                       onChange={(event) => update({ dockTint: event.target.value })}
                     />
@@ -641,11 +669,11 @@ export function App() {
                     </button>
                   </div>
                 </Row>
-                <Row label="Dock transparency" hint="Adjust the Dock glass tint strength. At 0% the tint is removed; the Windows blur backdrop remains visible when enabled.">
+                <Row label={t.dockTransparency} hint={t.dockTransparencyHint}>
                   <div className="slider-with-reset">
                     <input
                       type="range"
-                      aria-label="Dock transparency"
+                      aria-label={t.dockTransparency}
                       min={0}
                       max={100}
                       step={1}
@@ -663,11 +691,11 @@ export function App() {
                     </button>
                   </div>
                 </Row>
-                <Row label="Dock border brightness" hint="Adjust the brightness of the Dock's glass outline. Set to 0% to hide the highlight.">
+                <Row label={t.dockBorderBrightness} hint={t.dockBorderBrightnessHint}>
                   <div className="slider-with-reset">
                     <input
                       type="range"
-                      aria-label="Dock border brightness"
+                      aria-label={t.dockBorderBrightness}
                       min={0}
                       max={100}
                       step={1}
@@ -685,11 +713,11 @@ export function App() {
                     </button>
                   </div>
                 </Row>
-                <Row label="Dock glass lighting" hint="Control the soft light reflection across the Dock surface. Set to 0% to remove it.">
+                <Row label={t.dockGlassLighting} hint={t.dockGlassLightingHint}>
                   <div className="slider-with-reset">
                     <input
                       type="range"
-                      aria-label="Dock glass lighting"
+                      aria-label={t.dockGlassLighting}
                       min={0}
                       max={100}
                       step={1}
@@ -707,11 +735,11 @@ export function App() {
                     </button>
                   </div>
                 </Row>
-                <Row label="Dock outer glow" hint="Add a soft coloured glow around the Dock. It follows the selected Dock glass colour; set to 0% to turn it off.">
+                <Row label={t.dockOuterGlow} hint={t.dockOuterGlowHint}>
                   <div className="slider-with-reset">
                     <input
                       type="range"
-                      aria-label="Dock outer glow"
+                      aria-label={t.dockOuterGlow}
                       min={0}
                       max={100}
                       step={1}
@@ -729,44 +757,44 @@ export function App() {
                     </button>
                   </div>
                 </Row>
-                <Row label="Dock corner radius" hint="Adjust how rounded the Dock corners are. 72% preserves the current shape.">
+                <Row label={t.dockCornerRadius} hint={t.dockCornerRadiusHint}>
                   <div className="slider-with-reset">
-                    <input type="range" aria-label="Dock corner radius" min={0} max={100} step={1}
+                    <input type="range" aria-label={t.dockCornerRadius} min={0} max={100} step={1}
                       value={config.dockCornerRadius ?? 72}
                       onChange={(event) => update({ dockCornerRadius: Number(event.target.value) })} />
                     <output>{config.dockCornerRadius ?? 72}%</output>
                     <button type="button" className="push" disabled={(config.dockCornerRadius ?? 72) === 72}
-                      onClick={() => update({ dockCornerRadius: 72 })}>Reset</button>
+                      onClick={() => update({ dockCornerRadius: 72 })}>{t.reset}</button>
                   </div>
                 </Row>
-                <Row label="Dock shadow strength" hint="Adjust the opacity of the Dock's natural drop shadow. Set to 0% to turn it off.">
+                <Row label={t.dockShadowStrength} hint={t.dockShadowStrengthHint}>
                   <div className="slider-with-reset">
-                    <input type="range" aria-label="Dock shadow strength" min={0} max={100} step={1}
+                    <input type="range" aria-label={t.dockShadowStrength} min={0} max={100} step={1}
                       value={config.dockShadowStrength ?? 100}
                       onChange={(event) => update({ dockShadowStrength: Number(event.target.value) })} />
                     <output>{config.dockShadowStrength ?? 100}%</output>
                     <button type="button" className="push" disabled={(config.dockShadowStrength ?? 100) === 100}
-                      onClick={() => update({ dockShadowStrength: 100 })}>Reset</button>
+                      onClick={() => update({ dockShadowStrength: 100 })}>{t.reset}</button>
                   </div>
                 </Row>
-                <Row label="Dock shadow blur" hint="Control how soft or sharp the Dock shadow appears.">
+                <Row label={t.dockShadowBlur} hint={t.dockShadowBlurHint}>
                   <div className="slider-with-reset">
-                    <input type="range" aria-label="Dock shadow blur" min={0} max={60} step={1}
+                    <input type="range" aria-label={t.dockShadowBlur} min={0} max={60} step={1}
                       value={config.dockShadowBlur ?? 22}
                       onChange={(event) => update({ dockShadowBlur: Number(event.target.value) })} />
                     <output>{config.dockShadowBlur ?? 22}px</output>
                     <button type="button" className="push" disabled={(config.dockShadowBlur ?? 22) === 22}
-                      onClick={() => update({ dockShadowBlur: 22 })}>Reset</button>
+                      onClick={() => update({ dockShadowBlur: 22 })}>{t.reset}</button>
                   </div>
                 </Row>
-                <Row label="Dock shadow vertical offset" hint="Move the shadow up or down relative to the Dock.">
+                <Row label={t.dockShadowVerticalOffset} hint={t.dockShadowVerticalOffsetHint}>
                   <div className="slider-with-reset">
-                    <input type="range" aria-label="Dock shadow vertical offset" min={-30} max={30} step={1}
+                    <input type="range" aria-label={t.dockShadowVerticalOffset} min={-30} max={30} step={1}
                       value={config.dockShadowOffset ?? 8}
                       onChange={(event) => update({ dockShadowOffset: Number(event.target.value) })} />
                     <output>{config.dockShadowOffset ?? 8}px</output>
                     <button type="button" className="push" disabled={(config.dockShadowOffset ?? 8) === 8}
-                      onClick={() => update({ dockShadowOffset: 8 })}>Reset</button>
+                      onClick={() => update({ dockShadowOffset: 8 })}>{t.reset}</button>
                   </div>
                 </Row>
                 <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
@@ -797,6 +825,21 @@ export function App() {
                     />
                   </Row>
                 ) : null}
+              </Card>
+              <Card title={t.dockThemes}>
+                <Row label={t.dockThemeName} hint={t.dockThemeNameHint}>
+                  <button type="button" className="push" onClick={saveDockTheme}>{t.dockThemeSave}</button>
+                </Row>
+                {(config.savedDockThemes ?? []).length ? (
+                  (config.savedDockThemes ?? []).map((theme) => (
+                    <Row key={theme.name} label={theme.name}>
+                      <div className="push-group">
+                        <button type="button" className="push" onClick={() => applyDockTheme(theme)}>{t.dockThemeApply}</button>
+                        <button type="button" className="push" onClick={() => deleteDockTheme(theme.name)}>{t.dockThemeDelete}</button>
+                      </div>
+                    </Row>
+                  ))
+                ) : <p className="card-note row-hint">{t.dockThemesEmpty}</p>}
               </Card>
               <WallpaperGallery texts={t} onApplied={(image) => {
                 wallpaperRevision.current += 1;
