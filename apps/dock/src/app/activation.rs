@@ -1026,11 +1026,12 @@ impl App {
         self.pending_created = still_opening(&created, &self.windows, tracker::is_app_frame);
         let displays_changed = self.sync_display_apps();
         self.sync_preview()?;
-        let windows = &self.windows;
+        let live_windows: HashSet<isize> =
+            self.windows.iter().map(|window| window.hwnd).collect();
         self.last_rects
-            .retain(|hwnd, _| windows.iter().any(|window| window.hwnd == *hwnd));
-        let tracked: Vec<isize> = self.windows.iter().map(|window| window.hwnd).collect();
-        for hwnd in tracked {
+            .retain(|hwnd, _| live_windows.contains(hwnd));
+        let tracked: Vec<isize> = live_windows.iter().copied().collect();
+        for &hwnd in &tracked {
             self.remember_rect(hwnd);
         }
         self.calm_windows();
@@ -1237,8 +1238,7 @@ impl App {
         }
         muelle_shell::taskbar::dismiss_hidden_tooltips();
         self.on_foreground_changed()?;
-        let windows: Vec<isize> = self.windows.iter().map(|window| window.hwnd).collect();
-        launcher::focus_front_or_desktop(&windows);
+        launcher::focus_front_or_desktop(&tracked);
         Ok(())
     }
 
