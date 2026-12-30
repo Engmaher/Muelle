@@ -762,7 +762,7 @@ impl App {
         }
         let window = self.input.0 as isize;
         self.taskbar_attempts = self.taskbar_attempts.saturating_add(1);
-        self.taskbar_worker = Some(thread::Builder::new().name("muelle-taskbar".into()).spawn(
+        let worker = thread::Builder::new().name("muelle-taskbar".into()).spawn(
             move || {
                 // Only with the guard watching, which gives the taskbar back
                 // if the dock dies. At sign-in it may still be starting.
@@ -786,7 +786,28 @@ impl App {
                     );
                 }
             },
-        )?);
+        );
+        match worker {
+            Ok(worker) => self.taskbar_worker = Some(worker),
+            Err(error) => {
+                // Thread creation can fail under resource pressure. Do not
+                // leave taskbar recovery dependent on another shell event:
+                // retry through the existing bounded UI timer instead.
+                muelle_shell::log::line(&format!(
+                    "no se pudo iniciar el trabajador de la barra de Windows: {error}"
+                ));
+                if self.taskbar_attempts < TASKBAR_MAX_ATTEMPTS {
+                    // SAFETY: This UI thread owns the taskbar retry timer.
+                    unsafe {
+                        SetTimer(Some(self.input), TASKBAR_TIMER, TASKBAR_DELAY_MS, None);
+                    }
+                } else {
+                    muelle_shell::log::line(
+                        "barra de Windows pendiente: se agotaron los intentos de crear el trabajador",
+                    );
+                }
+            }
+        }
         Ok(())
     }
 
