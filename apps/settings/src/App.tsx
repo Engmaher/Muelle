@@ -1936,7 +1936,7 @@ export function App() {
               search={config.search}
               onChange={(patch) => update({ search: { ...config.search, ...patch } })}
               flush={flushSettings}
-            />
+            /></Suspense>
           ) : (
             <>
               <Card>
