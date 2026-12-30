@@ -9,6 +9,7 @@ on:
 jobs:
   check:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -68,7 +69,15 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
 
-      # These two tests create only off-screen owned HWNDs and exercise preview
-      # ordering and synchronization. Run them explicitly on the Windows runner.
-      - name: Test off-screen window preview integration
-        run: cargo test -p muelle --bin muelle preview_order_tests -- --ignored --test-threads=1
+      # Keep pure ordering tests separate from native HWND/DWM integration tests.
+      - name: Test preview ordering logic
+        run: cargo test -p muelle --bin muelle preview_order_tests -- --test-threads=1
+
+      # Each native integration test has a hard timeout to isolate message-loop/DWM hangs.
+      - name: Test preview hover integration
+        timeout-minutes: 5
+        run: cargo test -p muelle --bin muelle hovering_opens_previews_as_the_setting_says -- --ignored --exact --test-threads=1
+
+      - name: Test preview dwell integration
+        timeout-minutes: 5
+        run: cargo test -p muelle --bin muelle crossing_a_neighbor_icon_does_not_destroy_the_open_window_picker -- --ignored --exact --test-threads=1
