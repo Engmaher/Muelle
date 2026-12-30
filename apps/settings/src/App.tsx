@@ -1158,11 +1158,11 @@ export function App() {
                   <button type="button" className="push push-web mascot-gallery" onClick={() => void openMascotGallery()}>{t.mascotGallery}<SettingIcon name="external" size={12} /></button>
                 </SubRow>
                 <SubRow label={t.mascotMake} stacked open={showMascotMaker}>
-                  {showMascotMaker ? <Suspense fallback={null}><MascotMaker t={t} saved={mascotDesign} link={mascotLink} enabled={animations}
+                  {showMascotMaker ? <MascotMaker t={t} saved={mascotDesign} link={mascotLink} enabled={animations}
                     onUse={({ design }) => {
                       setMascotLink(null);
                       update({ ...(config.mascot ? {} : { mascot: true }), mascotDesign: design, mascotCharacter: "custom" }, true);
-                    }} /></Suspense> : null}
+                    }} /> : null}
                 </SubRow>
                 <SubRow label={t.mascotAlwaysVisible} hint={t.mascotAlwaysVisibleHint} open={config.mascot}>
                   <Toggle
@@ -1223,7 +1223,7 @@ export function App() {
                   />
                 </Row>
                 <div id="weather-settings">
-                  <Suspense fallback={null}><WeatherSettings config={config} texts={t} onChange={update} wallpaper={wallpaper} /></Suspense>
+                  <WeatherSettings config={config} texts={t} onChange={update} wallpaper={wallpaper} />
                 </div>
                 <Row icon={<DockCardIcon widget="media" config={config} />} label={t.dockMusic} hint={t.dockMusicHint}>
                   <Toggle
@@ -1713,7 +1713,7 @@ export function App() {
               ) : null}
             </>
           ) : section === "desktop" ? (
-            <Suspense fallback={null}><DesktopDateSettings config={config} texts={t} onChange={update} wallpaper={wallpaper} /></Suspense>
+            <DesktopDateSettings config={config} texts={t} onChange={update} wallpaper={wallpaper} />
           ) : section === "island" ? (
             <>
               <Card title={t.groupBehavior}>
@@ -1931,12 +1931,12 @@ export function App() {
               ) : null}
             </>
           ) : section === "search" ? (
-            <Suspense fallback={null}><SearchSection
+            <SearchSection
               t={t}
               search={config.search}
               onChange={(patch) => update({ search: { ...config.search, ...patch } })}
               flush={flushSettings}
-            /></Suspense>
+            />
           ) : (
             <>
               <Card>
