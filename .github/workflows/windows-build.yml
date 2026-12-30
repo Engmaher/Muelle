@@ -61,10 +61,19 @@ jobs:
         working-directory: apps/settings
         run: pnpm install --frozen-lockfile
 
-      # These integration tests use off-screen owned HWNDs only; serialize them
-      # to keep their private Windows message queues isolated.
-      - name: Test off-screen window preview integration
-        run: cargo test -p muelle --bin muelle preview_order_tests -- --ignored --test-threads=1
+      # Run pure ordering tests separately from native HWND/DWM integration tests.
+      - name: Test preview ordering logic
+        run: cargo test -p muelle --bin muelle preview_order_tests -- --test-threads=1
+
+      # Each native test has its own hard timeout so a Windows message-loop or
+      # DWM issue is isolated instead of consuming the entire build window.
+      - name: Test preview hover integration
+        timeout-minutes: 5
+        run: cargo test -p muelle --bin muelle hovering_opens_previews_as_the_setting_says -- --ignored --exact --test-threads=1
+
+      - name: Test preview dwell integration
+        timeout-minutes: 5
+        run: cargo test -p muelle --bin muelle crossing_a_neighbor_icon_does_not_destroy_the_open_window_picker -- --ignored --exact --test-threads=1
 
       - name: Build Elia installer
         shell: pwsh
