@@ -517,6 +517,14 @@ fn windows_overlay_hosts_never_count_as_full_screen_apps() {
 }
 
 #[test]
+fn reused_window_handle_does_not_keep_another_process_ignored() {
+    let ignored_pid = 4100;
+    assert!(ignored_helper_pid_matches(ignored_pid, 4100));
+    assert!(!ignored_helper_pid_matches(ignored_pid, 5200));
+    assert!(!ignored_helper_pid_matches(ignored_pid, 0));
+}
+
+#[test]
 fn only_windows_lock_app_is_the_lock_screen() {
     assert!(is_lock_app(
         r"C:\Windows\SystemApps\Microsoft.LockApp_cw5n1h2txyewy\LockApp.exe"
