@@ -353,15 +353,18 @@ impl Monitor {
                     ));
                     plan.unavailable()
                 });
-                {
+                let snapshot = {
                     let mut stored = current
                         .lock()
                         .unwrap_or_else(std::sync::PoisonError::into_inner);
                     plan.merge(&mut stored, fetched);
                     stored.expire_resets();
-                    if let Some(path) = cache_path() {
-                        save_cache(&path, &stored);
-                    }
+                    stored.clone()
+                };
+                // Cache serialization and disk I/O must not hold the shared
+                // snapshot lock used by the UI and other refresh operations.
+                if let Some(path) = cache_path() {
+                    save_cache(&path, &snapshot);
                 }
                 running.store(false, Ordering::Release);
                 if alive.load(Ordering::Acquire) {
