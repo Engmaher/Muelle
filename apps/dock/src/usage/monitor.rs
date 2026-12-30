@@ -71,14 +71,19 @@ pub(super) fn save_cache(path: &Path, snapshot: &Snapshot) {
     let Ok(text) = serde_json::to_vec(&kept) else {
         return;
     };
-    if let Some(parent) = path.parent().filter(|parent| !parent.as_os_str().is_empty())
+    if let Some(parent) = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
         && std::fs::create_dir_all(parent).is_err()
     {
         return;
     }
     // Write beside the cache so rename stays on the same volume. A crash
     // during serialization can no longer leave a truncated cache behind.
-    let extension = path.extension().and_then(|value| value.to_str()).unwrap_or("cache");
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .unwrap_or("cache");
     let temporary = path.with_extension(format!("{extension}.{}.tmp", std::process::id()));
     let result = std::fs::write(&temporary, text).and_then(|()| std::fs::rename(&temporary, path));
     if result.is_err() {
