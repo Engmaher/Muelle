@@ -204,8 +204,8 @@ jobs:
             -Path target/release/muelle-settings.exe,apps/settings/src-tauri/binaries/muelle-x86_64-pc-windows-msvc.exe,apps/settings/src-tauri/binaries/muelle_hook.dll
           New-Item -ItemType Directory -Force sign/installer | Out-Null
           ./scripts/Assert-SigningMetadata.ps1 -Version $env:VERSION `
-            -Path "target/release/bundle/nsis/Muelle_${env:VERSION}_x64-setup.exe"
-          Copy-Item "target/release/bundle/nsis/Muelle_${env:VERSION}_x64-setup.exe" sign/installer/Muelle-Setup.exe
+            -Path "target/release/bundle/nsis/Elia_${env:VERSION}_x64-setup.exe"
+          Copy-Item "target/release/bundle/nsis/Elia_${env:VERSION}_x64-setup.exe" sign/installer/Elia-Setup.exe
 
       - name: Upload the installer to sign
         if: env.SIGNING_MODE != 'Unsigned'
@@ -238,8 +238,8 @@ jobs:
         env:
           PRODUCTION_THUMBPRINT: ${{ vars.SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT }}
         run: |
-          $setup = (Resolve-Path "target/release/bundle/nsis").Path + "/Muelle_${env:VERSION}_x64-setup.exe"
-          Copy-Item sign/installer-signed/Muelle-Setup.exe $setup -Force
+          $setup = (Resolve-Path "target/release/bundle/nsis").Path + "/Elia_${env:VERSION}_x64-setup.exe"
+          Copy-Item sign/installer-signed/Elia-Setup.exe $setup -Force
           ./scripts/Assert-Authenticode.ps1 -Mode $env:SIGNING_MODE `
             -ProductionThumbprint $env:PRODUCTION_THUMBPRINT -ReportDirectory sign/verification-installer -Path $setup
 
@@ -250,7 +250,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          $setup = (Resolve-Path "target/release/bundle/nsis").Path + "/Muelle_${env:VERSION}_x64-setup.exe"
+          $setup = (Resolve-Path "target/release/bundle/nsis").Path + "/Elia_${env:VERSION}_x64-setup.exe"
           Push-Location apps/settings
           pnpm tauri signer sign --app-version $env:VERSION $setup
           if ($LASTEXITCODE) { throw 'tauri signer sign failed' }
@@ -314,9 +314,9 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/Assert-ReleaseAntivirus.ps1 -ReportDirectory antivirus-report -Path `
-            target/release/muelle-settings.exe,apps/settings/src-tauri/binaries/muelle-x86_64-pc-windows-msvc.exe,"target/release/bundle/nsis/Muelle_${env:VERSION}_x64-setup.exe" `
-            -DownloadPath "target/release/bundle/nsis/Muelle_${env:VERSION}_x64-setup.exe" `
-            -DownloadSource "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/Muelle_${env:VERSION}_x64-setup.exe"
+            target/release/muelle-settings.exe,apps/settings/src-tauri/binaries/muelle-x86_64-pc-windows-msvc.exe,"target/release/bundle/nsis/Elia_${env:VERSION}_x64-setup.exe" `
+            -DownloadPath "target/release/bundle/nsis/Elia_${env:VERSION}_x64-setup.exe" `
+            -DownloadSource "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/Elia_${env:VERSION}_x64-setup.exe"
 
       - name: Keep antivirus verification evidence
         if: always() && env.SIGNING_MODE != '' && env.SIGNING_MODE != 'Test'
@@ -334,14 +334,14 @@ jobs:
           name: sbom
           path: sbom
 
-      # latest.json is what the in-app updater reads; Muelle-Setup.exe is a
+      # latest.json is what the in-app updater reads; Elia-Setup.exe is a
       # stable name for the website's "latest" download link.
       - name: Prepare release files
         if: env.SIGNING_MODE != 'Test'
         shell: pwsh
         run: |
           $nsis = 'target/release/bundle/nsis'
-          $setup = "Muelle_${env:VERSION}_x64-setup.exe"
+          $setup = "Elia_${env:VERSION}_x64-setup.exe"
           $signature = Get-Content "$nsis/$setup.sig" -Raw
           $repo = "https://github.com/$env:GITHUB_REPOSITORY"
           $manifest = [ordered]@{
@@ -359,7 +359,7 @@ jobs:
           $manifest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8NoBOM upload/latest.json
           Copy-Item "$nsis/$setup" upload/
           Copy-Item "$nsis/$setup.sig" upload/
-          Copy-Item "$nsis/$setup" upload/Muelle-Setup.exe
+          Copy-Item "$nsis/$setup" upload/Elia-Setup.exe
           Copy-Item sbom/sbom.cdx.json "upload/Muelle_${env:VERSION}_sbom.cdx.json"
 
           # The release text is this version's section of CHANGELOG.md (English
@@ -374,7 +374,7 @@ jobs:
 
       # Anyone can then check that an installer was built by this workflow,
       # from the tagged commit, and which SBOM it was built with:
-      #   gh attestation verify Muelle-Setup.exe --repo crafter-station/Muelle
+      #   gh attestation verify Elia-Setup.exe --repo crafter-station/Muelle
       - name: Attest the installer
         if: env.SIGNING_MODE != 'Test'
         uses: actions/attest@v4
@@ -386,7 +386,7 @@ jobs:
         uses: actions/attest@v4
         with:
           subject-path: upload/*.exe
-          sbom-path: upload/Muelle_${{ env.VERSION }}_sbom.cdx.json
+          sbom-path: upload/Elia_${{ env.VERSION }}_sbom.cdx.json
 
       - name: Create draft release
         if: env.SIGNING_MODE != 'Test'
@@ -395,4 +395,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create $env:GITHUB_REF_NAME (Get-ChildItem upload).FullName `
-            --draft --notes-file notes.md --title "Muelle $env:GITHUB_REF_NAME"
+            --draft --notes-file notes.md --title "Elia $env:GITHUB_REF_NAME"
