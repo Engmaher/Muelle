@@ -360,7 +360,7 @@ jobs:
           Copy-Item "$nsis/$setup" upload/
           Copy-Item "$nsis/$setup.sig" upload/
           Copy-Item "$nsis/$setup" upload/Elia-Setup.exe
-          Copy-Item sbom/sbom.cdx.json "upload/Muelle_${env:VERSION}_sbom.cdx.json"
+          Copy-Item sbom/sbom.cdx.json "upload/Elia_${env:VERSION}_sbom.cdx.json"
 
           # The release text is this version's section of CHANGELOG.md (English
           # and Spanish), between its heading and the next one.
