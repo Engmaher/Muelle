@@ -683,10 +683,12 @@ mod tests {
         snapshot.providers[0] = reading(60);
         snapshot.providers[1] = reading(-1);
         save_cache(&path, &snapshot);
-        snapshot.providers[0] = reading(90);
+        let mut updated = reading(90);
+        updated.windows[0].used_percent = 73;
+        snapshot.providers[0] = updated;
         save_cache(&path, &snapshot);
         let loaded = load_cache(&path);
-        assert_eq!(loaded.providers[0].compact_text(), "42%");
+        assert_eq!(loaded.providers[0].compact_text(), "73%");
         assert_eq!(loaded.providers[1].compact_text(), "—");
         let _ = std::fs::remove_file(path);
     }
