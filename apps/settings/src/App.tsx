@@ -2,7 +2,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type Appearance,
   type Config,
@@ -63,14 +63,14 @@ import {
   IslandPreview, MascotPreview, MenuIconPreview, MonitorTilePreview, MusicTilePreview, MusicVisualizerPreview, NotificationsTilePreview, PlayerStylePreview, SettingIcon,
   SpeedPreview, ThemePreview, UsageGaugePreview, UsageTilePreview, WeatherTilePreview, IconStylePreview, TintSwatches,
 } from "./visuals";
-const DesktopDateSettings = lazy(() => import("./DesktopDateSettings").then((module) => ({ default: module.DesktopDateSettings })));
+import { DesktopDateSettings } from "./DesktopDateSettings";
 import { type SectionId, SectionIcon } from "./icons";
-const SearchSection = lazy(() => import("./SearchSection").then((module) => ({ default: module.SearchSection })));
+import { SearchSection } from "./SearchSection";
 import { UpdateBanner } from "./UpdateBanner";
-const WallpaperGallery = lazy(() => import("./WallpaperGallery").then((module) => ({ default: module.WallpaperGallery })));
-const MascotMaker = lazy(() => import("./MascotMaker").then((module) => ({ default: module.MascotMaker })));
+import { WallpaperGallery } from "./WallpaperGallery";
+import { MascotMaker } from "./MascotMaker";
 import { DockQuoteRows, QuotesCard } from "./QuotesCard";
-const WeatherSettings = lazy(() => import("./WeatherSettings").then((module) => ({ default: module.WeatherSettings })));
+import { WeatherSettings } from "./WeatherSettings";
 import { type Texts, LANGUAGE_OPTIONS, resolveLanguage, textsFor } from "./i18n";
 
 interface ExplorerAppearanceSnapshot {
@@ -864,10 +864,10 @@ export function App() {
                   ))
                 ) : <p className="card-note row-hint">{t.dockThemesEmpty}</p>}
               </Card>
-              <Suspense fallback={null}><WallpaperGallery texts={t} onApplied={(image) => {
+              <WallpaperGallery texts={t} onApplied={(image) => {
                 wallpaperRevision.current += 1;
                 setWallpaper(image);
-              }} /></Suspense>
+              }} />
             </>
           ) : section === "dock" ? (
             <>
