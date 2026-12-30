@@ -201,7 +201,7 @@ impl WindowTracker {
             .map(|candidate| candidate.0 as isize)
             .collect();
         self.ignored_helpers
-            .retain(|hwnd| candidate_handles.contains(hwnd));
+            .retain(|hwnd, _| candidate_handles.contains(hwnd));
         windows
     }
 
