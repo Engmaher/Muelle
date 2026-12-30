@@ -3,6 +3,7 @@
 use std::{
     collections::HashMap,
     env,
+    panic::{AssertUnwindSafe, catch_unwind},
     sync::atomic::Ordering,
     thread,
     time::{Duration, Instant},
@@ -765,7 +766,16 @@ impl App {
             move || {
                 // Only with the guard watching, which gives the taskbar back
                 // if the dock dies. At sign-in it may still be starting.
-                let hidden = crate::guard::wait_ready(GUARD_READY_WAIT) && taskbar::take_over();
+                let hidden = crate::guard::wait_ready(GUARD_READY_WAIT)
+                    && match catch_unwind(AssertUnwindSafe(taskbar::take_over)) {
+                        Ok(hidden) => hidden,
+                        Err(_) => {
+                            muelle_shell::log::line(
+                                "استعادة شريط Windows: تعطل عامل الاستحواذ؛ ستتم إعادة المحاولة",
+                            );
+                            false
+                        }
+                    };
                 // SAFETY: Only a message with scalar data is sent to our UI.
                 unsafe {
                     let _ = PostMessageW(
