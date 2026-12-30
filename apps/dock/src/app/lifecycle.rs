@@ -762,8 +762,9 @@ impl App {
         }
         let window = self.input.0 as isize;
         self.taskbar_attempts = self.taskbar_attempts.saturating_add(1);
-        let worker = thread::Builder::new().name("muelle-taskbar".into()).spawn(
-            move || {
+        let worker = thread::Builder::new()
+            .name("muelle-taskbar".into())
+            .spawn(move || {
                 // Only with the guard watching, which gives the taskbar back
                 // if the dock dies. At sign-in it may still be starting.
                 let hidden = crate::guard::wait_ready(GUARD_READY_WAIT)
@@ -785,8 +786,7 @@ impl App {
                         LPARAM(isize::from(hidden)),
                     );
                 }
-            },
-        );
+            });
         match worker {
             Ok(worker) => self.taskbar_worker = Some(worker),
             Err(error) => {
