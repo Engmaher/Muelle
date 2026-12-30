@@ -71,4 +71,4 @@ jobs:
       # These two tests create only off-screen owned HWNDs and exercise preview
       # ordering and synchronization. Run them explicitly on the Windows runner.
       - name: Test off-screen window preview integration
-        run: cargo test -p muelle --lib preview_order_tests -- --ignored --test-threads=1
+        run: cargo test -p muelle --bin muelle preview_order_tests -- --ignored --test-threads=1
