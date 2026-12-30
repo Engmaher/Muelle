@@ -1237,7 +1237,8 @@ impl App {
         }
         muelle_shell::taskbar::dismiss_hidden_tooltips();
         self.on_foreground_changed()?;
-        launcher::focus_front_or_desktop(&self.windows);
+        let tracked = self.windows.iter().map(|window| window.hwnd).collect::<Vec<_>>();
+        launcher::focus_front_or_desktop(&tracked);
         Ok(())
     }
 
