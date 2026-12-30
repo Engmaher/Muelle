@@ -188,8 +188,10 @@ impl WindowTracker {
         let hidden = &self.hidden;
         self.app_ids
             .retain(|hwnd, _| hidden.contains(hwnd) || visible.contains(hwnd));
-        let candidate_handles: HashSet<isize> =
-            candidates.iter().map(|candidate| candidate.0 as isize).collect();
+        let candidate_handles: HashSet<isize> = candidates
+            .iter()
+            .map(|candidate| candidate.0 as isize)
+            .collect();
         self.ignored_helpers
             .retain(|hwnd| candidate_handles.contains(hwnd));
         windows
