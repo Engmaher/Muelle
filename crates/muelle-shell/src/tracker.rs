@@ -85,7 +85,7 @@ pub struct WindowTracker {
     /// Native dialogs owned by disposable child copies of our own executable
     /// (such as `--shell-worker` for emptying the Recycle Bin, issue #170), and
     /// those of `is_file_picker`.
-    ignored_helpers: HashSet<isize>,
+    ignored_helpers: HashMap<isize, u32>,
     /// Windows that were on screen and that their app hid without closing
     /// them, as WeChat, Discord or Steam do when they go to the notification
     /// area. They keep their entry in `app_ids`.
@@ -142,8 +142,16 @@ impl WindowTracker {
             .copied()
             .filter_map(|hwnd| {
                 let key = hwnd.0 as isize;
-                if self.ignored_helpers.contains(&key) {
-                    return None;
+                if let Some(&ignored_pid) = self.ignored_helpers.get(&key) {
+                    let mut current_pid = 0u32;
+                    // HWND values are reused by Windows. An ignored helper
+                    // must not hide a different app that later receives the
+                    // same handle.
+                    unsafe { GetWindowThreadProcessId(hwnd, Some(&mut current_pid)) };
+                    if current_pid == ignored_pid {
+                        return None;
+                    }
+                    self.ignored_helpers.remove(&key);
                 }
                 let app_id = match self.app_ids.get(&key) {
                     Some(id) => id.clone(),
@@ -155,8 +163,8 @@ impl WindowTracker {
                             self.app_ids.insert(key, id.clone());
                             id
                         }
-                        ResolvedApp::Helper => {
-                            self.ignored_helpers.insert(key);
+                        ResolvedApp::Helper(pid) => {
+                            self.ignored_helpers.insert(key, pid);
                             return None;
                         }
                         ResolvedApp::Pending => return None,
@@ -790,7 +798,7 @@ fn is_app_window(hwnd: HWND, show_other_workspaces: bool) -> bool {
 
 enum ResolvedApp {
     Id(String),
-    Helper,
+    Helper(u32),
     Pending,
 }
 
@@ -850,7 +858,7 @@ fn resolve_app_id(hwnd: HWND) -> ResolvedApp {
             .is_some_and(|path| is_own_executable(path, own_executable()) || is_file_picker(path))
         {
             let _ = CloseHandle(process);
-            return ResolvedApp::Helper;
+            return ResolvedApp::Helper(pid);
         }
 
         len = buffer.len() as u32;
