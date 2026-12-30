@@ -43,7 +43,7 @@ approved by hand in SignPath:
    `muelle-settings.exe` and `muelle_hook.dll` (the genie's minimize hook,
    loaded into other programs). `scripts/Assert-Authenticode.ps1` then
    verifies all three.
-2. **`installer`** (`.signpath/installer.xml`): `Muelle-Setup.exe`, rebuilt
+2. **`installer`** (`.signpath/installer.xml`): `Elia-Setup.exe`, rebuilt
    around the signed programs.
 
 The installer must be signed **before** the updater `.sig` is created. If it
@@ -56,7 +56,7 @@ SignPath > Project > Artifact configurations > Edit, using the same slug.
 
 ## SBOM and build provenance
 
-Each release attaches `Muelle_<version>_sbom.cdx.json`, a CycloneDX SBOM of
+Each release attaches `Elia_<version>_sbom.cdx.json`, a CycloneDX SBOM of
 the packages it is built from: the Rust crates in `Cargo.lock` and the
 settings app's `pnpm-lock.yaml` (#149). The `sbom` job makes it with Syft
 from those two files only.
@@ -65,7 +65,7 @@ The installer also gets two Sigstore attestations: build provenance (which
 workflow and commit built it) and the SBOM. Anyone can check a download:
 
 ```
-gh attestation verify Muelle-Setup.exe --repo crafter-station/Muelle
+gh attestation verify Elia-Setup.exe --repo crafter-station/Muelle
 ```
 
 They are free for public repositories and need no secret.
