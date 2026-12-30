@@ -1030,7 +1030,7 @@ impl App {
             self.windows.iter().map(|window| window.hwnd).collect();
         self.last_rects
             .retain(|hwnd, _| live_windows.contains(hwnd));
-        let tracked: Vec<isize> = live_windows.iter().copied().collect();
+        let tracked: Vec<isize> = self.windows.iter().map(|window| window.hwnd).collect();
         for &hwnd in &tracked {
             self.remember_rect(hwnd);
         }
