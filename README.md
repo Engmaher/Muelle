@@ -4,7 +4,7 @@
 
 ### A lightweight, macOS-inspired dock for Windows 10 and 11
 
-  Muelle replaces the Windows taskbar with a customizable dock and an optional
+  Elia replaces the Windows taskbar with a customizable dock and an optional
   macOS-style menu bar.
 
   Linux support is under development. Read [our letter to Linux users](https://github.com/crafter-station/Muelle/blob/linux-port/LINUX.md).
@@ -115,7 +115,7 @@ restored when Muelle exits.
 
 1. Run `Elia-Setup.exe`. It installs for your user only: no administrator
    rights, no wizard, about two seconds.
-2. Muelle is new, so Windows SmartScreen may not recognize it yet and say it
+2. Elia is new, so Windows SmartScreen may not recognize it yet and say it
    protected your PC. Choose **More info → Run anyway**. See the
    [code-signing policy](https://muelle.crafter.run/code-signing-policy).
 3. Open **Elia** from the Start menu, then choose **Dock** to
