@@ -407,6 +407,7 @@ mod preview_order_tests {
             1.0,
             Theme::new(crate::appearance::current()),
         )?);
+        app.config.window_previews = muelle_config::WindowPreviews::Always;
         app.hovering = true;
         app.hovered = Some(1);
         app.aim_preview();
