@@ -1252,8 +1252,7 @@ impl App {
             let _ = self.icons.get(id, "");
         }
         self.preview_order.update(&self.windows);
-        let live_windows: HashSet<isize> =
-            self.windows.iter().map(|window| window.hwnd).collect();
+        let live_windows: HashSet<isize> = self.windows.iter().map(|window| window.hwnd).collect();
         let pruned = self.attention.retain(|hwnd| live_windows.contains(&hwnd));
         self.attention.acknowledge(active_attention_window(
             &self.windows,
