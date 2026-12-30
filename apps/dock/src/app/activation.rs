@@ -1237,7 +1237,7 @@ impl App {
         }
         muelle_shell::taskbar::dismiss_hidden_tooltips();
         self.on_foreground_changed()?;
-        launcher::focus_front_or_desktop(&tracked);
+        launcher::focus_front_or_desktop(&self.windows);
         Ok(())
     }
 
