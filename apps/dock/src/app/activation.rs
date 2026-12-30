@@ -1026,8 +1026,7 @@ impl App {
         self.pending_created = still_opening(&created, &self.windows, tracker::is_app_frame);
         let displays_changed = self.sync_display_apps();
         self.sync_preview()?;
-        let live_windows: HashSet<isize> =
-            self.windows.iter().map(|window| window.hwnd).collect();
+        let live_windows: HashSet<isize> = self.windows.iter().map(|window| window.hwnd).collect();
         self.last_rects
             .retain(|hwnd, _| live_windows.contains(hwnd));
         let tracked: Vec<isize> = self.windows.iter().map(|window| window.hwnd).collect();
