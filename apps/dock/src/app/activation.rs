@@ -1,6 +1,10 @@
 //! Window tracking, restore/minimize flights and Alt+Tab following.
 
-use std::{collections::HashMap, sync::atomic::Ordering, time::Instant};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::atomic::Ordering,
+    time::Instant,
+};
 
 use anyhow::Result;
 use muelle_core::{bounce, frame::DockEdge, layout::Rect, roster::Roster};
@@ -471,11 +475,12 @@ impl App {
         crate::minimize_hook::follow(self.windows.iter().map(|window| window.hwnd));
         self.schedule_stand_in();
         let windows = &self.windows;
-        self.calmed
-            .retain(|hwnd| windows.iter().any(|window| window.hwnd == *hwnd));
+        let live: HashSet<isize> = windows.iter().map(|window| window.hwnd).collect();
+        self.calmed.retain(|hwnd| live.contains(hwnd));
+        let mut calmed: HashSet<isize> = self.calmed.iter().copied().collect();
         for window in windows {
             set_window_transitions(window.hwnd, false);
-            if !self.calmed.contains(&window.hwnd) {
+            if calmed.insert(window.hwnd) {
                 self.calmed.push(window.hwnd);
             }
         }
