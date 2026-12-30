@@ -67,3 +67,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+
+      # These two tests create only off-screen owned HWNDs and exercise preview
+      # ordering and synchronization. Run them explicitly on the Windows runner.
+      - name: Test off-screen window preview integration
+        run: cargo test -p muelle --lib preview_order_tests -- --ignored --test-threads=1
