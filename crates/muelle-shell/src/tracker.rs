@@ -148,7 +148,7 @@ impl WindowTracker {
                     // must not hide a different app that later receives the
                     // same handle.
                     unsafe { GetWindowThreadProcessId(hwnd, Some(&mut current_pid)) };
-                    if current_pid == ignored_pid {
+                    if ignored_helper_pid_matches(ignored_pid, current_pid) {
                         return None;
                     }
                     self.ignored_helpers.remove(&key);
@@ -794,6 +794,10 @@ fn is_app_window(hwnd: HWND, show_other_workspaces: bool) -> bool {
             class == FRAME_HOST_CLASS && cloaked != 0 && has_hosted_core_window(hwnd);
         !is_shell_ghost_window(&class, cloaked, has_core_child)
     }
+}
+
+fn ignored_helper_pid_matches(ignored_pid: u32, current_pid: u32) -> bool {
+    ignored_pid == current_pid
 }
 
 enum ResolvedApp {
