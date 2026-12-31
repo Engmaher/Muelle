@@ -18,7 +18,7 @@ if ($EventName -eq 'push' -and $RefName -cne "v$Version") {
     throw "Tag $RefName does not match the workspace version $Version"
 }
 if ($EventName -eq 'push' -and -not $Organization.Trim()) {
-    return [pscustomobject]@{ Mode = 'Unsigned'; Policy = ''; Version = $Version }
+    throw 'A public release requires production code signing. Configure SignPath before creating a release tag; unsigned public releases are disabled.'
 }
 if (-not $Organization.Trim() -or -not $Project.Trim() -or -not $TokenPresent) {
     throw 'Configure SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG and the SIGNPATH_API_TOKEN secret before requesting signing.'
