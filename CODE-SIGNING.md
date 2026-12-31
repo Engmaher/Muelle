@@ -15,7 +15,7 @@ anything is built:
 
 | Trigger | Condition | Mode | Result |
 |---|---|---|---|
-| Tag push `vX.Y.Z` | `SIGNPATH_ORGANIZATION_ID` is not set | **Unsigned** | The release is published without Authenticode signatures. |
+| Tag push `vX.Y.Z` | SignPath is not fully configured | **Rejected** | The workflow stops; unsigned public releases are disabled. |
 | Tag push `vX.Y.Z` | SignPath is configured | **Production** | Uses the `release-signing` policy. The certificate thumbprint must match `SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT`. |
 | Actions > Release > *Run workflow* | SignPath is configured | **Test** | Uses the `test-signing` policy. This is an isolated build: it never creates a GitHub release and never uses the updater key. |
 
@@ -26,7 +26,7 @@ stops.
 
 | Name | Kind | Purpose |
 |---|---|---|
-| `SIGNPATH_ORGANIZATION_ID` | variable | SignPath organization. When it is unset, tag pushes stay unsigned. |
+| `SIGNPATH_ORGANIZATION_ID` | variable | SignPath organization. Required for every public release. |
 | `SIGNPATH_PROJECT_SLUG` | variable | SignPath project. |
 | `SIGNPATH_SIGNING_POLICY_SLUG` | variable | Must be `release-signing` for public releases. |
 | `SIGNPATH_PRODUCTION_CERTIFICATE_THUMBPRINT` | variable | 40-hex SHA-1 thumbprint of the production certificate, as confirmed in SignPath. |

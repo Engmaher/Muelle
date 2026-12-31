@@ -42,9 +42,7 @@ try {
     $lane = & $modeScript -EventName workflow_dispatch @common -Policy release-signing
     if ($lane.Mode -ne 'Test' -or $lane.Policy -ne 'test-signing') { throw 'Manual runs must always be tests.' }
     Write-Host 'PASS: manual run uses only test-signing, even with production configured'
-    $lane = & $modeScript -EventName push -Version 0.1.17 -RefName v0.1.17
-    if ($lane.Mode -ne 'Unsigned') { throw 'Unsigned release compatibility lost.' }
-    Write-Host 'PASS: absent organization preserves unsigned tag releases'
+    Assert-Rejected 'public release without SignPath configuration' { & $modeScript -EventName push -Version 0.1.17 -RefName v0.1.17 } '*public release requires production code signing*'
     $lane = & $modeScript -EventName push @common -Policy release-signing -ProductionThumbprint $prodPin
     if ($lane.Mode -ne 'Production') { throw 'Production lane missing.' }
     Write-Host 'PASS: configured production tag uses production lane'
