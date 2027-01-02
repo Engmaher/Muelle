@@ -44,7 +44,7 @@ pub fn apply(folder: &str, icon: &str) -> Result<(), String> {
         return Err("Choose an .ico file".into());
     }
     let icon_meta = fs::metadata(&icon).map_err(|e| e.to_string())?;
-    if icon_meta.len() == 0 || icon_meta.len() > 2 * 1024 * 1024 {
+    if !icon_meta.is_file() || icon_meta.len() == 0 || icon_meta.len() > 2 * 1024 * 1024 {
         return Err("The icon file must be between 1 byte and 2 MB".into());
     }
     let desktop = folder.join("desktop.ini");
@@ -70,7 +70,7 @@ pub fn apply(folder: &str, icon: &str) -> Result<(), String> {
     }
     let ini = format!("[.ShellClassInfo]\nIconResource={},0\n", icon_copy.display());
     if let Err(error) = fs::write(&desktop, ini) {
-        let _ = fs::remove_file(&icon_copy); let _ = fs::remove_file(&backup); let _ = fs::remove_file(&state);
+        let _ = restore(&folder.to_string_lossy());
         return Err(error.to_string());
     }
     if let Err(error) = attrib(&["+h", "+s"], &desktop)
