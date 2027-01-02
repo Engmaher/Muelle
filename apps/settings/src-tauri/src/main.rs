@@ -8,8 +8,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod desktop_date;
-mod folder_icons;
 mod diagnostics;
+mod folder_icons;
 mod mascot_gallery;
 mod mascot_maker;
 mod mascot_reference;
@@ -183,16 +183,22 @@ async fn pick_folder(
 /// Selects an ICO file for a folder icon.
 #[tauri::command]
 async fn pick_folder_icon(window: tauri::WebviewWindow) -> Result<Option<String>, String> {
-    let owner = window.hwnd().map(|hwnd| hwnd.0 as isize).unwrap_or_default();
+    let owner = window
+        .hwnd()
+        .map(|hwnd| hwnd.0 as isize)
+        .unwrap_or_default();
     tauri::async_runtime::spawn_blocking(move || {
         muelle_shell::folder::pick_file(owner, None, "Icon files (*.ico)", "All files (*.*)")
-    }).await.map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
 async fn apply_folder_icon(folder: String, icon: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || folder_icons::apply(&folder, &icon))
-        .await.map_err(|error| error.to_string())?
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 #[tauri::command]
