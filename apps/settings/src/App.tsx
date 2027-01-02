@@ -1458,6 +1458,18 @@ export function App() {
                   </Row>
                 ))}
               </Card>
+              <Card title="ExplorerBlurMica (optional)">
+                <p className="card-note row-hint">
+                  Add optional Acrylic, Mica, or blur effects to File Explorer using the independent ExplorerBlurMica project.
+                  This add-on is not bundled or installed by Elia. It registers a third-party DLL inside Explorer and may affect Explorer stability.
+                  Create a restore point and read the recovery instructions before installing it.
+                </p>
+                <Row label="Official ExplorerBlurMica release">
+                  <button type="button" className="push" onClick={() => invoke("open_explorer_blur_mica").catch((error) => setFailed(String(error)))}>
+                    Open official download
+                  </button>
+                </Row>
+              </Card>
               <Card title={t.explorerLimitsTitle}>
                 <p className="card-note row-hint">{t.explorerToolbarLimit}</p>
                 <p className="card-note row-hint">{t.explorerFolderBackgroundLimit}</p>

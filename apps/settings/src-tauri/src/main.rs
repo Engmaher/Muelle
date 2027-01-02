@@ -116,6 +116,14 @@ fn open_explorer_appearance_settings() -> Result<(), String> {
     launcher::open("ms-settings:personalization-colors").map_err(|error| error.to_string())
 }
 
+/// Opens the official ExplorerBlurMica releases page. Elia does not download,
+/// register, or execute this third-party DLL.
+#[tauri::command]
+fn open_explorer_blur_mica() -> Result<(), String> {
+    launcher::open("https://github.com/Maplespe/ExplorerBlurMica/releases/latest")
+        .map_err(|error| error.to_string())
+}
+
 /// Opens only allow-listed Windows personalization pages.
 #[tauri::command]
 fn open_explorer_personalization(page: String) -> Result<(), String> {
@@ -644,6 +652,7 @@ fn main() {
             explorer_appearance_snapshot,
             open_explorer_appearance_settings,
             open_explorer_personalization,
+            open_explorer_blur_mica,
             open_animation_settings,
             pick_folder,
             pick_clock_target,
