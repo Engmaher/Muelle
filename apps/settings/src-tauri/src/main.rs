@@ -204,7 +204,8 @@ async fn apply_folder_icon(folder: String, icon: String) -> Result<(), String> {
 #[tauri::command]
 async fn restore_folder_icon(folder: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || folder_icons::restore(&folder))
-        .await.map_err(|error| error.to_string())?
+        .await
+        .map_err(|error| error.to_string())?
 }
 
 /// An app, shortcut or file for the menu bar clock to open. `apps` and `all`
