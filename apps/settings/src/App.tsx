@@ -54,6 +54,9 @@ import {
   importSettings,
   pickClockTarget,
   pickFolder,
+  pickFolderIcon,
+  applyFolderIcon,
+  restoreFolderIcon,
   saveConfig,
   setAutostart,
 } from "./config";
@@ -477,6 +480,9 @@ export function App() {
       .catch((error) => setFailed(String(error)));
   }, [confirmingReset, update]);
 
+  const [folderIconTarget, setFolderIconTarget] = useState<string | null>(null);
+  const [folderIconFile, setFolderIconFile] = useState<string | null>(null);
+  const [folderIconMessage, setFolderIconMessage] = useState<string | null>(null);
   const [iconPreview, setIconPreview] = useState<string | null>(null);
   const [iconProblem, setIconProblem] = useState<IconProblem | null>(null);
   const iconFile = config?.menuBarIconFile;
@@ -503,6 +509,28 @@ export function App() {
   const chooseFolder = () => {
     pickFolder(config.shortcutsFolder)
       .then((folder) => folder && update({ shortcutsFolder: folder }))
+      .catch((error) => setFailed(String(error)));
+  };
+  const chooseFolderIconTarget = () => {
+    pickFolder(folderIconTarget)
+      .then((folder) => { if (folder) { setFolderIconTarget(folder); setFolderIconMessage(null); } })
+      .catch((error) => setFailed(String(error)));
+  };
+  const chooseFolderIconFile = () => {
+    pickFolderIcon()
+      .then((file) => { if (file) { setFolderIconFile(file); setFolderIconMessage(null); } })
+      .catch((error) => setFailed(String(error)));
+  };
+  const applyChosenFolderIcon = () => {
+    if (!folderIconTarget || !folderIconFile) return;
+    applyFolderIcon(folderIconTarget, folderIconFile)
+      .then(() => setFolderIconMessage("Custom folder icon applied. Restart or refresh Explorer if it does not appear yet."))
+      .catch((error) => setFailed(String(error)));
+  };
+  const restoreChosenFolderIcon = () => {
+    if (!folderIconTarget) return;
+    restoreFolderIcon(folderIconTarget)
+      .then(() => { setFolderIconFile(null); setFolderIconMessage("Original folder icon restored."); })
       .catch((error) => setFailed(String(error)));
   };
   const chooseClockTarget = () => {
@@ -1457,6 +1485,22 @@ export function App() {
                     </button>
                   </Row>
                 ))}
+              </Card>
+              <Card title="Folder icon manager">
+                <p className="card-note row-hint">Choose an ordinary folder and an ICO file. Elia keeps a backup of its existing desktop.ini and can restore it later. Protected Windows and application folders are blocked.</p>
+                <Row label="Target folder">
+                  <span className="row-hint">{folderIconTarget ?? "No folder selected"}</span>
+                  <button type="button" className="push" onClick={chooseFolderIconTarget}>Choose folder</button>
+                </Row>
+                <Row label="Icon file">
+                  <span className="row-hint">{folderIconFile ?? "No ICO selected"}</span>
+                  <button type="button" className="push" onClick={chooseFolderIconFile}>Choose ICO</button>
+                </Row>
+                <div className="push-group">
+                  <button type="button" className="push" disabled={!folderIconTarget || !folderIconFile} onClick={applyChosenFolderIcon}>Apply icon</button>
+                  <button type="button" className="push" disabled={!folderIconTarget} onClick={restoreChosenFolderIcon}>Restore original</button>
+                </div>
+                {folderIconMessage ? <p className="card-note row-hint">{folderIconMessage}</p> : null}
               </Card>
               <Card title={t.explorerLimitsTitle}>
                 <p className="card-note row-hint">{t.explorerToolbarLimit}</p>
