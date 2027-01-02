@@ -118,6 +118,10 @@ export function App() {
   const [windowsPreferences, setWindowsPreferences] = useState<WindowsPreferences | null>(null);
   const [explorerSnapshot, setExplorerSnapshot] = useState<ExplorerAppearanceSnapshot | null>(null);
   const [explorerSnapshotError, setExplorerSnapshotError] = useState(false);
+  const [iconFolder, setIconFolder] = useState<string | null>(null);
+  const [folderIconFile, setFolderIconFile] = useState<string | null>(null);
+  const [folderIconBusy, setFolderIconBusy] = useState(false);
+  const [folderIconMessage, setFolderIconMessage] = useState("");
   // Keep the animation notice from flashing while the initial system read is pending.
   const animations = windowsPreferences?.animations ?? true;
   const [section, setSection] = useState<SectionId>("dock");
@@ -1427,6 +1431,44 @@ export function App() {
             </>
           ) : section === "explorer" ? (
             <>
+              <Card title="Folder icon manager">
+                <p className="card-note row-hint">Choose a regular folder and an ICO file. Elia keeps a backup so you can restore the previous icon.</p>
+                <Row label="Folder">
+                  <button type="button" className="push" disabled={folderIconBusy} onClick={async () => {
+                    try {
+                      const selected = await pickFolder(iconFolder);
+                      if (selected) { setIconFolder(selected); setFolderIconMessage(""); }
+                    } catch (error) { setFailed(String(error)); }
+                  }}>Choose folder</button>
+                </Row>
+                {iconFolder ? <p className="card-note row-hint" dir="ltr">{iconFolder}</p> : null}
+                <Row label="ICO file">
+                  <button type="button" className="push" disabled={folderIconBusy} onClick={async () => {
+                    try {
+                      const selected = await invoke<string | null>("pick_folder_icon");
+                      if (selected) { setFolderIconFile(selected); setFolderIconMessage(""); }
+                    } catch (error) { setFailed(String(error)); }
+                  }}>Choose ICO</button>
+                </Row>
+                {folderIconFile ? <p className="card-note row-hint" dir="ltr">{folderIconFile}</p> : null}
+                <Row label="Apply selected icon">
+                  <button type="button" className="push push-primary" disabled={!iconFolder || !folderIconFile || folderIconBusy} onClick={async () => {
+                    setFolderIconBusy(true); setFolderIconMessage("");
+                    try { await invoke("apply_folder_icon", { folder: iconFolder, icon: folderIconFile }); setFolderIconMessage("Icon applied. Windows may need a refresh to display it."); }
+                    catch (error) { setFailed(String(error)); }
+                    finally { setFolderIconBusy(false); }
+                  }}>Apply</button>
+                </Row>
+                <Row label="Restore original icon">
+                  <button type="button" className="push" disabled={!iconFolder || folderIconBusy} onClick={async () => {
+                    setFolderIconBusy(true); setFolderIconMessage("");
+                    try { await invoke("restore_folder_icon", { folder: iconFolder }); setFolderIconMessage("Original icon restored."); }
+                    catch (error) { setFailed(String(error)); }
+                    finally { setFolderIconBusy(false); }
+                  }}>Restore</button>
+                </Row>
+                {folderIconMessage ? <p className="card-note row-hint" role="status">{folderIconMessage}</p> : null}
+              </Card>
               <Card title={t.explorerIcon}>
                 <p className="card-note row-hint">{t.explorerIntro}</p>
                 <p className="card-note row-hint">{t.explorerSystemWide}</p>

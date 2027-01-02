@@ -8,6 +8,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod desktop_date;
+mod folder_icons;
 mod diagnostics;
 mod mascot_gallery;
 mod mascot_maker;
@@ -177,6 +178,27 @@ async fn pick_folder(
     })
     .await
     .map_err(|error| error.to_string())
+}
+
+/// Selects an ICO file for a folder icon.
+#[tauri::command]
+async fn pick_folder_icon(window: tauri::WebviewWindow) -> Result<Option<String>, String> {
+    let owner = window.hwnd().map(|hwnd| hwnd.0 as isize).unwrap_or_default();
+    tauri::async_runtime::spawn_blocking(move || {
+        muelle_shell::folder::pick_file(owner, None, "Icon files (*.ico)", "All files (*.*)")
+    }).await.map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+async fn apply_folder_icon(folder: String, icon: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || folder_icons::apply(&folder, &icon))
+        .await.map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+async fn restore_folder_icon(folder: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || folder_icons::restore(&folder))
+        .await.map_err(|error| error.to_string())?
 }
 
 /// An app, shortcut or file for the menu bar clock to open. `apps` and `all`
@@ -646,6 +668,9 @@ fn main() {
             open_explorer_personalization,
             open_animation_settings,
             pick_folder,
+            pick_folder_icon,
+            apply_folder_icon,
+            restore_folder_icon,
             pick_clock_target,
             pick_menu_icon,
             menu_icon_preview,

@@ -62,7 +62,7 @@ pub fn apply(folder: &str, icon: &str) -> Result<(), String> {
     if had_desktop {
         fs::copy(&desktop, &backup).map_err(|e| e.to_string())?;
     }
-    fs::write(&state, format!("had_desktop={}\nsystem={}\n", had_desktop, original_system))
+    fs::write(&state, format!("had_desktop={}\nsystem={}\ndesktop_hidden={}\ndesktop_system={}\ndesktop_readonly={}\n", had_desktop, original_system, desktop_attributes & 0x2 != 0, desktop_attributes & 0x4 != 0, desktop_attributes & 0x1 != 0))
         .map_err(|e| e.to_string())?;
     if let Err(error) = fs::copy(&icon, &icon_copy) {
         let _ = fs::remove_file(&backup); let _ = fs::remove_file(&state);
