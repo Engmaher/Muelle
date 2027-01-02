@@ -26,9 +26,11 @@ fn validate_folder(folder: &Path) -> Result<PathBuf, String> {
     if path.parent().is_none() {
         return Err("A drive root cannot be customized".into());
     }
-    let text = path.to_string_lossy().to_lowercase();
-    for protected in ["\\windows", "\\program files", "\\program files (x86)", "\\programdata"] {
-        if text == protected || text.ends_with(protected) {
+    for key in ["WINDIR", "ProgramFiles", "ProgramFiles(x86)", "ProgramData"] {
+        if let Some(root) = std::env::var_os(key)
+            .and_then(|value| PathBuf::from(value).canonicalize().ok())
+            && path.starts_with(root)
+        {
             return Err("Windows and application folders are protected".into());
         }
     }
@@ -54,6 +56,9 @@ pub fn apply(folder: &str, icon: &str) -> Result<(), String> {
     }
     let original_system = fs::metadata(&folder).map_err(|e| e.to_string())?.file_attributes() & 0x4 != 0;
     let had_desktop = desktop.exists();
+    let desktop_attributes = if had_desktop {
+        fs::metadata(&desktop).map_err(|e| e.to_string())?.file_attributes()
+    } else { 0 };
     if had_desktop {
         fs::copy(&desktop, &backup).map_err(|e| e.to_string())?;
     }
@@ -68,11 +73,15 @@ pub fn apply(folder: &str, icon: &str) -> Result<(), String> {
         let _ = fs::remove_file(&icon_copy); let _ = fs::remove_file(&backup); let _ = fs::remove_file(&state);
         return Err(error.to_string());
     }
-    attrib(&["+h", "+s"], &desktop)?;
-    attrib(&["+h", "+s"], &icon_copy)?;
-    attrib(&["+h", "+s"], &backup).ok();
-    attrib(&["+h", "+s"], &state).ok();
-    attrib(&["+s"], &folder)?;
+    if let Err(error) = attrib(&["+h", "+s"], &desktop)
+        .and_then(|_| attrib(&["+h", "+s"], &icon_copy))
+        .and_then(|_| attrib(&["+h", "+s"], &backup).or(Ok(())))
+        .and_then(|_| attrib(&["+h", "+s"], &state).or(Ok(())))
+        .and_then(|_| attrib(&["+s"], &folder))
+    {
+        let _ = restore(&folder.to_string_lossy());
+        return Err(error);
+    }
     Ok(())
 }
 
@@ -88,10 +97,15 @@ pub fn restore(folder: &str) -> Result<(), String> {
     let details = fs::read_to_string(&state).map_err(|e| e.to_string())?;
     let had_desktop = details.lines().any(|line| line == "had_desktop=true");
     let original_system = details.lines().any(|line| line == "system=true");
+    let desktop_hidden = details.lines().any(|line| line == "desktop_hidden=true");
+    let desktop_system = details.lines().any(|line| line == "desktop_system=true");
+    let desktop_readonly = details.lines().any(|line| line == "desktop_readonly=true");
     if desktop.exists() { attrib(&["-h", "-s"], &desktop).ok(); }
     if had_desktop {
         fs::copy(&backup, &desktop).map_err(|e| e.to_string())?;
-        attrib(&["+h", "+s"], &desktop).ok();
+        if desktop_hidden { attrib(&["+h"], &desktop).ok(); }
+        if desktop_system { attrib(&["+s"], &desktop).ok(); }
+        if desktop_readonly { attrib(&["+r"], &desktop).ok(); }
     } else if desktop.exists() {
         fs::remove_file(&desktop).map_err(|e| e.to_string())?;
     }

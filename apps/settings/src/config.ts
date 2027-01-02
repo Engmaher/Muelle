@@ -440,12 +440,6 @@ export const setAutostart = (enabled: boolean) =>
 /** The folder the user picks, or null if they cancel. */
 export const pickFolder = (current: string | null) =>
   invoke<string | null>("pick_folder", { current });
-/** An ICO file for a reversible custom folder icon. */
-export const pickFolderIcon = () => invoke<string | null>("pick_folder_icon");
-export const applyFolderIcon = (folder: string, icon: string) =>
-  invoke<void>("apply_folder_icon", { folder, icon });
-export const restoreFolderIcon = (folder: string) =>
-  invoke<void>("restore_folder_icon", { folder });
 /** An app or shortcut for the clock to open, or null if the user cancels. */
 export const pickClockTarget = (
   current: string | null,
